@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>البوابة الاجتماعية للاستقدام</title>
+<meta name="description" content="نموذج تطبيق العميل — استئجار عاملة منزلية بالساعة أو بالإقامة">
+<meta name="theme-color" content="#45464A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="البوابة الاجتماعية">
+<link rel="manifest" href="manifest.webmanifest?v=3">
+<link rel="apple-touch-icon" href="icon-180.png?v=3">
+<link rel="icon" href="icon-180.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F5F1; --surface:#FFFFFF; --ink:#2B2C2F; --muted:#5F6B78;
+  --navy:#45464A; --teal:#B58A1B; --teal-ink:#7A5B0E; --teal-bg:#F6EDD3;
+  --gold:#A9792C; --gold-ink:#7A5718; --gold-bg:#F6EBD4; --sand:#E3BE5C;
+  --line:#E6E1D8; --line-soft:#F0ECE4; --chip:#F2EFE9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:#1E1F21;color:var(--ink);
+  font-family:Tajawal,system-ui,-apple-system,sans-serif;
+  display:flex;align-items:center;justify-content:center;min-height:100vh;
+  -webkit-text-size-adjust:100%;
+}
+.phone{position:relative;width:390px;height:844px;overflow:hidden;background:var(--bg);border-radius:38px;box-shadow:0 24px 70px rgba(0,0,0,.45)}
+@media (max-width:430px),(max-height:900px){
+  body{display:block;background:var(--bg)}
+  .phone{width:100%;height:100vh;height:100dvh;border-radius:0;box-shadow:none}
+}
+.screen{display:none;position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.screen.on{display:block}
+a{color:var(--navy);text-decoration:none}
+button{font-family:inherit;border:none;background:none;padding:0;cursor:pointer;color:inherit}
+input{font-family:inherit}
+.col{display:flex;flex-direction:column}
+.row{display:flex;align-items:center}
+.between{justify-content:space-between}
+.g2{gap:2px}.g4{gap:4px}.g6{gap:6px}.g8{gap:8px}.g10{gap:10px}.g12{gap:12px}.g14{gap:14px}
+.grow{flex:1 1 0;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.muted{color:var(--muted)}
+.f10{font-size:10px}.f11{font-size:11px}.f12{font-size:12px}.f13{font-size:13px}
+.f14{font-size:14px}.f15{font-size:15px}.f17{font-size:17px}.f19{font-size:19px}
+.b5{font-weight:500}.b7{font-weight:700}.b8{font-weight:800}
+.pill{border-radius:999px;padding:4px 10px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.pill-teal{color:var(--teal-ink);background:var(--teal-bg)}
+.pill-gold{color:var(--gold-ink);background:var(--gold-bg)}
+.pill-navy{color:var(--navy);background:#E7E7E9}
+.pill-gray{color:#3C4A58;background:#ECEAE4}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;height:52px;border-radius:15px;font-size:15.5px;font-weight:700}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-ghost{background:var(--surface);border:1.5px solid var(--navy);color:var(--navy);height:50px;font-size:14.5px}
+.icon-btn{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hdr{background:var(--surface);border-bottom:1px solid var(--line);padding:18px 20px 16px}
+.sheet{position:absolute;right:0;left:0;background:var(--bg)}
+.tabbar{position:absolute;bottom:0;right:0;left:0;height:78px;background:var(--surface);border-top:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;padding:10px 14px 0;z-index:5}
+.tab{width:60px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);font-size:10px;font-weight:500}
+.tab.on{color:var(--navy);font-weight:700}
+.tab-mid{width:64px;margin-top:-24px;color:var(--navy);font-weight:700}
+.tab-mid span.dot{width:54px;height:54px;border-radius:27px;background:var(--navy);border:4px solid var(--bg);display:flex;align-items:center;justify-content:center}
+.body-pad{padding:16px 20px;padding-bottom:94px}
+.chip{border-radius:999px;padding:8px 13px;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--surface);color:#3C4A58;white-space:nowrap}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tabnav{font-size:14px;color:var(--muted);font-weight:500;padding:0 0 12px;border-bottom:3px solid transparent}
+.tabnav.on{color:var(--navy);font-weight:700;border-bottom-color:var(--navy)}
+.seg{display:flex;background:var(--chip);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;height:42px;border-radius:11px;font-size:13px;font-weight:700;color:#3C4A58}
+.seg button.on{background:var(--surface);color:var(--navy);box-shadow:0 1px 3px rgba(43,44,47,.14)}
+.day{width:52px;flex-shrink:0;border-radius:13px;border:1px solid var(--line);background:var(--surface);padding:9px 0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.day.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.day .d1{font-size:10.5px;font-weight:500;opacity:.8}
+.day .d2{font-size:16px;font-weight:800}
+.slot{border-radius:11px;border:1px solid var(--line);background:var(--surface);padding:10px 0;font-size:12.5px;font-weight:700;color:#3C4A58;text-align:center}
+.slot.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.slot.off{background:var(--chip);color:#A3ADB7;border-color:var(--chip)}
+.stepper{display:flex;align-items:center;gap:14px}
+.stepper button{width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--navy)}
+.ph{background:#E7E7E9;border-radius:12px}
+.listrow{display:flex;align-items:center;gap:11px;padding:9px 14px;border-bottom:1px solid var(--line-soft)}
+.listrow:last-child{border-bottom:none}
+.listicon{width:32px;height:32px;border-radius:10px;background:var(--chip);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.note{display:flex;align-items:flex-start;gap:9px;background:#FBF6E8;border:1px solid #EBDDB0;border-radius:14px;padding:11px 13px;font-size:11.5px;color:var(--teal-ink);font-weight:500;line-height:1.65}
+.radio{width:18px;height:18px;border-radius:9px;flex-shrink:0;border:1.5px solid #C6CED6}
+.radio.on{border:5px solid var(--navy)}
+.payrow{display:flex;align-items:center;gap:11px;width:100%;text-align:right;border-radius:14px;padding:10px 12px;background:var(--surface);border:1px solid var(--line)}
+.payrow.on{border:1.5px solid var(--navy)}
+.steps .st{display:flex;gap:12px}
+.stdot{width:22px;height:22px;border-radius:11px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #C6CED6}
+.stdot.done{background:var(--teal);border-color:var(--teal)}
+.stdot.now{background:var(--navy);border-color:var(--navy)}
+.stline{flex:1 1 0;width:2px;background:var(--line);margin:2px 0}
+.stline.done{background:var(--teal)}
+.star{color:var(--gold)}
+.hint{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:rgba(43,44,47,.92);color:#fff;font-size:12px;padding:8px 14px;border-radius:999px;z-index:50}
+@media (max-width:430px){.hint{display:none}}
+.hide{display:none !important}
+img[src^="logo"]{mix-blend-mode:multiply}
+</style>
+</head>
+<body>
+<div class="phone">
+
+<!-- ======== تسجيل الدخول ======== -->
+<section class="screen" id="login" style="background:#fff">
+  <div style="height:292px;padding:14px 24px 0;align-items:center" class="col g4">
+    <img src="logo.png?v=3" alt="شركة البوابة الاجتماعية للاستقدام" style="width:200px;height:200px;display:block">
+    <p style="margin:0;font-size:12.5px;color:var(--muted);line-height:1.7;text-align:center">احجز عاملة منزلية بالساعة، أو بالإقامة لأسبوع أو شهر — ونوصّلها لبيتك ونرجّعها.</p>
+  </div>
+  <div class="sheet col g12" style="top:282px;bottom:0;border-radius:28px 28px 0 0;border-top:3px solid #C79A22;padding:20px 24px;overflow-y:auto">
+    <span class="f17 b7">تسجيل الدخول</span>
+    <div class="col g8">
+      <label for="phone" class="f13 b5" style="color:#3C4A58">رقم الجوال</label>
+      <div class="row g10 card" style="padding:0 14px">
+        <span class="f14 b7" style="color:var(--navy)">966+</span>
+        <span style="width:1px;height:24px;background:var(--line)"></span>
+        <input id="phone" type="tel" value="50 000 0000" style="flex:1;min-width:0;border:none;outline:none;background:none;font-size:15px;font-weight:500;color:var(--ink);padding:15px 0;letter-spacing:.5px">
+      </div>
+    </div>
+    <div class="col g8">
+      <span class="f13 b5" style="color:#3C4A58">رمز التحقق</span>
+      <div style="display:flex;gap:10px;direction:ltr">
+        <div class="card" style="flex:1;height:54px;border:1.5px solid var(--navy);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700">4</div>
+        <div class="card" style="flex:1;height:54px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700">8</div>
+        <div class="card" style="flex:1;height:54px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700">1</div>
+        <div class="card" style="flex:1;height:54px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#9AA5B1">—</div>
+      </div>
+      <span class="f12 muted">يتم إرسال الرمز برسالة نصية · إعادة الإرسال خلال 00:42</span>
+    </div>
+    <a href="#main" class="btn btn-navy">تسجيل الدخول</a>
+    <div class="row g12">
+      <span class="grow" style="height:1px;background:var(--line)"></span>
+      <span class="f12 muted">أو</span>
+      <span class="grow" style="height:1px;background:var(--line)"></span>
+    </div>
+    <a href="#main" class="btn" style="background:#fff;border:1.5px solid var(--teal);color:var(--teal-ink);font-size:15px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B58A1B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8.2 8 9 4.6-.8 8-4 8-9V6Z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span>الدخول عبر نفاذ الوطني</span>
+    </a>
+    <p class="f11 muted" style="margin:0;line-height:1.8;text-align:center">بدخولك فأنت توافق على <a href="#contract" style="color:var(--teal-ink);font-weight:700">الشروط والأحكام</a> وسياسة الخصوصية</p>
+  </div>
+</section>
+
+<!-- ======== الرئيسية ======== -->
+<section class="screen" id="main">
+  <div class="col g14" style="padding:14px 20px 0">
+    <div class="row g10" style="justify-content:center"><img src="logo.png?v=3" alt="" style="width:62px;height:62px;display:block"><span class="f14 b8" style="line-height:1.5">شركة البوابة الاجتماعية<br><span class="f12 b5 muted">للاستقدام</span></span></div>
+    <div class="row between">
+      <div class="row g10">
+        <div style="width:42px;height:42px;border-radius:21px;background:var(--navy);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px">س ح</div>
+        <div class="col">
+          <span class="f15 b7">مرحبًا سعد</span>
+          <span class="f12 muted">حسابك موثّق عبر نفاذ</span>
+        </div>
+      </div>
+      <button class="icon-btn" aria-label="الإشعارات" style="position:relative">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B2C2F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        <span style="position:absolute;top:7px;left:8px;width:8px;height:8px;border-radius:4px;background:var(--gold)"></span>
+      </button>
+    </div>
+    <button class="row g6 f13 b5" style="align-self:flex-start;color:var(--navy)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#B58A1B" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span>الطائف، حي الجال</span>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5F6B78" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <a href="#browse" class="row g10 card" style="padding:13px 14px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5F6B78" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span class="f13 muted">ابحث عن خدمة أو عاملة…</span>
+    </a>
+
+    <div style="display:flex;gap:11px">
+      <a href="#browse" data-kind="hour" class="col g6" style="flex:1;border-radius:18px;background:var(--navy);padding:15px;position:relative;overflow:hidden">
+        <div style="position:absolute;left:-26px;top:-26px;width:104px;height:104px;border-radius:52px;background:var(--teal);opacity:.4"></div>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E3BE5C" stroke-width="1.8" stroke-linecap="round" style="position:relative" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span class="f15 b8" style="color:#fff;position:relative">بالساعة</span>
+        <span class="f11" style="color:#E4E4E6;position:relative;line-height:1.6">زيارة تنظيف أو طبخ<br>تبدأ من [السعر] للساعة</span>
+      </a>
+      <a href="#browse" data-kind="stay" class="col g6" style="flex:1;border-radius:18px;background:var(--teal-ink);padding:15px;position:relative;overflow:hidden">
+        <div style="position:absolute;left:-26px;top:-26px;width:104px;height:104px;border-radius:52px;background:#B58A1B;opacity:.5"></div>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E3BE5C" stroke-width="1.8" stroke-linecap="round" style="position:relative" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M10 21v-6h4v6"/></svg>
+        <span class="f15 b8" style="color:#fff;position:relative">بالإقامة</span>
+        <span class="f11" style="color:#F6EDD3;position:relative;line-height:1.6">أسبوع أو شهر في منزلك<br>تبدأ من [السعر]</span>
+      </a>
+    </div>
+
+    <div class="row between">
+      <span class="f15 b7">الخدمات</span>
+      <a href="#browse" class="f12 b5" style="color:var(--teal-ink)">عرض الكل</a>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
+      <a href="#browse" class="card col g6" style="align-items:center;padding:12px 4px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#45464A" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16"/><path d="M9 20V9l8-5v16"/><path d="M9 9 4 12v8"/></svg>
+        <span style="font-size:10.5px;font-weight:500;text-align:center">تنظيف</span>
+      </a>
+      <a href="#browse" class="card col g6" style="align-items:center;padding:12px 4px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#45464A" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 11h16a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7Z"/><path d="M9 4v3"/><path d="M13 3v4"/><path d="M3 21h18"/></svg>
+        <span style="font-size:10.5px;font-weight:500;text-align:center">طبخ</span>
+      </a>
+      <a href="#browse" class="card col g6" style="align-items:center;padding:12px 4px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#45464A" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/></svg>
+        <span style="font-size:10.5px;font-weight:500;text-align:center">رعاية أطفال</span>
+      </a>
+      <a href="#browse" class="card col g6" style="align-items:center;padding:12px 4px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#45464A" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-4.4-7-9.2A4 4 0 0 1 12 9a4 4 0 0 1 7-2.8c0 4.8-7 14.8-7 14.8Z"/></svg>
+        <span style="font-size:10.5px;font-weight:500;text-align:center">رعاية كبار</span>
+      </a>
+    </div>
+
+    <div class="row between">
+      <span class="f15 b7">متاحات اليوم</span>
+      <a href="#browse" class="f12 b5" style="color:var(--teal-ink)">عرض الكل</a>
+    </div>
+    <div style="display:flex;gap:12px;padding-bottom:94px" id="homecards"></div>
+  </div>
+  <nav class="tabbar" data-tab="main"></nav>
+</section>
+
+<!-- ======== العاملات المتاحة ======== -->
+<section class="screen" id="browse">
+  <div class="hdr col g12" style="padding-bottom:0">
+    <div class="row between">
+      <a href="#main" class="icon-btn" aria-label="رجوع"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2B2C2F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <span style="font-size:16px;font-weight:700">العاملات المتاحات</span>
+      <button class="icon-btn" aria-label="فرز"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2B2C2F" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"/><path d="M7 12h10"/><path d="M10 18h4"/></svg></button>
+    </div>
+    <div class="row g10" style="background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:11px 13px">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5F6B78" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span class="f13 muted">ابحث بالاسم أو المهارة…</span>
+    </div>
+    <div style="display:flex;gap:22px" id="kindtabs"></div>
+  </div>
+  <div class="body-pad col g12">
+    <div style="display:flex;gap:8px;overflow-x:auto" id="chips"></div>
+    <div class="row between">
+      <span class="f12 muted" id="cvcount"></span>
+      <span class="f12 b7" style="color:var(--teal-ink)" id="kindhint"></span>
+    </div>
+    <div class="col g10" id="cvlist"></div>
+  </div>
+  <nav class="tabbar" data-tab="browse"></nav>
+</section>
+
+<!-- ======== ملف العاملة ======== -->
+<section class="screen" id="worker">
+  <div style="height:196px;background:#E7E7E9;position:relative;padding:18px 20px">
+    <div class="row between">
+      <a href="#browse" class="icon-btn" style="border:none" aria-label="رجوع"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2B2C2F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <button class="icon-btn" style="border:none" aria-label="إضافة للمفضلة"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#A9792C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7-2.8c0 4.8-7 14.8-7 14.8Z"/></svg></button>
+    </div>
+    <span class="pill" style="position:absolute;bottom:14px;right:20px;color:#fff;background:rgba(43,44,47,.72)">صورة العاملة</span>
+  </div>
+  <div class="sheet col g14" style="top:172px;border-radius:24px 24px 0 0;padding:20px;padding-bottom:110px">
+    <div class="row between" style="align-items:flex-start">
+      <div class="col g4">
+        <h1 style="margin:0;font-size:20px;font-weight:800">ماريا سانتوس</h1>
+        <span class="f12 muted">الفلبين · عاملة تنظيف وطبخ</span>
+      </div>
+      <span class="pill pill-teal">متاحة اليوم</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+      <div class="card col" style="align-items:center;gap:3px;padding:10px 6px"><span class="f15 b8 star">4.8</span><span class="f10 muted">التقييم</span></div>
+      <div class="card col" style="align-items:center;gap:3px;padding:10px 6px"><span class="f15 b8" style="color:var(--navy)">312</span><span class="f10 muted">زيارة</span></div>
+      <div class="card col" style="align-items:center;gap:3px;padding:10px 6px"><span class="f15 b8" style="color:var(--navy)">5</span><span class="f10 muted">سنوات خبرة</span></div>
+      <div class="card col" style="align-items:center;gap:3px;padding:10px 6px"><span class="f15 b8" style="color:var(--navy)">عربي</span><span class="f10 muted">تتحدث</span></div>
+    </div>
+    <div class="card col g10" style="padding:14px">
+      <span class="f14 b7">المهارات</span>
+      <div style="display:flex;flex-wrap:wrap;gap:7px">
+        <span style="font-size:11.5px;font-weight:500;color:#3C4A58;background:var(--chip);border-radius:999px;padding:6px 11px">تنظيف عميق</span>
+        <span style="font-size:11.5px;font-weight:500;color:#3C4A58;background:var(--chip);border-radius:999px;padding:6px 11px">طبخ عربي</span>
+        <span style="font-size:11.5px;font-weight:500;color:#3C4A58;background:var(--chip);border-radius:999px;padding:6px 11px">رعاية أطفال</span>
+        <span style="font-size:11.5px;font-weight:500;color:#3C4A58;background:var(--chip);border-radius:999px;padding:6px 11px">كي الملابس</span>
+      </div>
+    </div>
+    <div class="card col g10" style="padding:14px">
+      <span class="f14 b7">الأسعار</span>
+      <div class="row between"><span class="f12 muted">الساعة (أقل من 4 ساعات)</span><span class="f12 b7">[السعر] ر.س</span></div>
+      <div class="row between"><span class="f12 muted">الأسبوع — إقامة</span><span class="f12 b7">[السعر] ر.س</span></div>
+      <div class="row between"><span class="f12 muted">الشهر — إقامة</span><span class="f12 b7">[السعر] ر.س</span></div>
+      <div class="row between"><span class="f12 muted">التوصيل ذهابًا وإيابًا</span><span class="f12 b7" style="color:var(--teal-ink)">مشمول</span></div>
+    </div>
+    <div class="card col g10" style="padding:14px">
+      <div class="row between"><span class="f14 b7">آراء العملاء</span><span class="f12 b7 star">4.8 ★ · 96 تقييم</span></div>
+      <div class="col g4">
+        <div class="row between"><span class="f12 b7">عبدالله ع.</span><span class="f11 star">★★★★★</span></div>
+        <span class="f11 muted" style="line-height:1.7">نظّفت البيت كامل في 4 ساعات، شغل ممتاز والتزام بالوقت.</span>
+      </div>
+      <span style="height:1px;background:var(--line-soft)"></span>
+      <div class="col g4">
+        <div class="row between"><span class="f12 b7">نورة س.</span><span class="f11 star">★★★★☆</span></div>
+        <span class="f11 muted" style="line-height:1.7">طبخها حلو ونظيفة، بس تأخرت عشر دقايق.</span>
+      </div>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:0;right:0;left:0;height:96px;background:var(--surface);border-top:1px solid var(--line);padding:16px 20px;display:flex;align-items:center;gap:12px;z-index:5">
+    <div class="col">
+      <span style="font-size:10.5px" class="muted">تبدأ من</span>
+      <span style="font-size:18px;font-weight:800;color:var(--navy);white-space:nowrap">[السعر] ر.س</span>
+    </div>
+    <a href="#booking" class="btn btn-navy grow" style="font-size:15px">احجز الآن</a>
+  </div>
+</section>
+
+<!-- ======== تفاصيل الحجز ======== -->
+<section class="screen" id="booking">
+  <div class="hdr col g14">
+    <div class="row between">
+      <a href="#worker" class="icon-btn" aria-label="رجوع"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2B2C2F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <span style="font-size:16px;font-weight:700">تفاصيل الحجز</span>
+      <span style="width:36px"></span>
+    </div>
+    <div class="row g6">
+      <span class="grow" style="height:4px;border-radius:2px;background:var(--navy)"></span>
+      <span class="grow" style="height:4px;border-radius:2px;background:var(--line)"></span>
+      <span class="grow" style="height:4px;border-radius:2px;background:var(--line)"></span>
+      <span class="f11 b7 muted" style="margin-right:4px">1 من 3</span>
+    </div>
+  </div>
+  <div class="col g12" style="padding:14px 20px 110px">
+
+    <div class="card" style="display:flex;gap:12px;padding:11px">
+      <div class="ph" style="width:54px;height:62px;border-radius:11px;flex-shrink:0"></div>
+      <div class="col g4 grow">
+        <span style="font-size:14.5px;font-weight:700">ماريا سانتوس</span>
+        <span style="font-size:11.5px" class="muted">الفلبين · تنظيف وطبخ · <span class="star">4.8 ★</span></span>
+        <span style="font-size:11.5px" class="muted">الطائف · متاحة اليوم</span>
+      </div>
+    </div>
+
+    <span class="f14 b7">نوع الحجز</span>
+    <div class="seg" id="durseg"></div>
+
+    <div id="hourblock" class="col g12">
+      <span class="f14 b7">اختر اليوم</span>
+      <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px" id="days"></div>
+      <span class="f14 b7">وقت الوصول</span>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px" id="slots"></div>
+      <div class="card row between" style="padding:13px 14px">
+        <div class="col g2">
+          <span class="f13 b7">عدد الساعات</span>
+          <span class="f11 muted">الحد الأدنى 4 ساعات</span>
+        </div>
+        <div class="stepper">
+          <button id="hminus" aria-label="إنقاص الساعات">−</button>
+          <span class="f17 b8" style="min-width:22px;text-align:center" id="hours">4</span>
+          <button id="hplus" aria-label="زيادة الساعات">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="stayblock" class="col g12 hide">
+      <span class="f14 b7">تاريخ بداية الإقامة</span>
+      <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px" id="days2"></div>
+      <div class="note">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#B58A1B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/></svg>
+        <span id="staynote">العاملة تقيم في منزلك طوال مدة العقد، ويلزم توفير غرفة مستقلة وإعاشة. يوم راحة أسبوعي حسب نظام العمالة المنزلية.</span>
+      </div>
+    </div>
+
+    <span class="f14 b7">العنوان</span>
+    <div class="card row between" style="padding:13px 14px">
+      <div class="row g10">
+        <span class="listicon" style="color:var(--navy)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        </span>
+        <div class="col g2">
+          <span class="f13 b7">المنزل</span>
+          <span class="f11 muted">الطائف · حي الجال · شارع الأمير سلطان</span>
+        </div>
+      </div>
+      <span class="f12 b7" style="color:var(--teal-ink)">تغيير</span>
+    </div>
+
+    <div class="card row between" style="padding:13px 14px">
+      <div class="row g10">
+        <span class="listicon" style="color:var(--navy)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18"/><path d="M5 12V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4"/><path d="M4 12v5h16v-5"/></svg>
+        </span>
+        <div class="col g2">
+          <span class="f13 b7">توصيل العاملة</span>
+          <span class="f11 muted">سائق الشركة يوصّلها ويرجّعها</span>
+        </div>
+      </div>
+      <span class="pill pill-teal">مشمول</span>
+    </div>
+
+    <span class="f14 b7">ملاحظات للعاملة <span class="f12 muted b5">(اختياري)</span></span>
+    <div class="card" style="padding:12px 14px">
+      <span class="f12 muted">مثال: عندنا قطة، الرجاء التركيز على المطبخ…</span>
+    </div>
+
+  </div>
+  <div style="position:absolute;bottom:0;right:0;left:0;height:96px;background:var(--surface);border-top:1px solid var(--line);padding:16px 20px;display:flex;align-items:center;gap:12px;z-index:5">
+    <div class="col">
+      <span style="font-size:10.5px" class="muted" id="sumlabel">4 ساعات</span>
+      <span style="font-size:18px;font-weight:800;color:var(--navy);white-space:nowrap">[السعر] ر.س</span>
+    </div>
+    <a href="#payment" class="btn btn-navy grow" style="font-size:15px">متابعة للدفع</a>
+  </div>
+</section>
+
+<!-- ======== الدفع ======== -->
+<section class="screen" id="payment">
+  <div class="hdr col g14">
+    <div class="row between">
+      <a href="#booking" class="icon-btn" aria-label="رجوع"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2B2C2F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <span style="font-size:16px;font-weight:700">الدفع</span>
+      <span style="width:36px"></span>
+    </div>
+    <div class="row g6">
+      <span class="grow" style="height:4px;border-radius:2px;background:var(--navy)"></span>
+      <span class="grow" style="height:4px;border-radius:2px;background:var(--navy)"></span>
+      <span class="grow" style="height:4px;border-radius:2px;background:var(--line)"></span>
+      <span class="f11 b7 muted" style="margin-right:4px">2 من 3</span>
+    </div>
+  </div>
+  <div class="col g10" style="padding:14px 20px 130px">
+    <div class="card col g8" style="padding:12px">
+      <div class="row between"><span class="f12 muted">العاملة</span><span class="f12 b7">ماريا سانتوس</span></div>
+      <div class="row between"><span class="f12 muted">نوع الحجز</span><span class="f12 b7" id="paykind">بالساعة · 4 ساعات</span></div>
+      <div class="row between"><span class="f12 muted">الموعد</span><span class="f12 b7" id="paywhen">الخميس 11 ديسمبر · 9:00 ص</span></div>
+      <div class="row between"><span class="f12 muted">العنوان</span><span class="f12 b7">الطائف · حي الجال</span></div>
+    </div>
+
+    <span class="f14 b7">طريقة الدفع</span>
+    <div class="col g8" id="paylist"></div>
+
+    <div class="card row between" style="padding:11px 13px">
+      <div class="row g10">
+        <span class="listicon" style="color:var(--gold)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v7H4v-7"/><path d="M2 7h20v5H2z"/><path d="M12 7v12"/></svg>
+        </span>
+        <span class="f13 b7">كود خصم</span>
+      </div>
+      <span class="f12 b7" style="color:var(--teal-ink)">إضافة</span>
+    </div>
+
+    <div class="card col g8" style="padding:12px">
+      <div class="row between"><span class="f12 muted" id="linelabel">4 ساعات × [السعر]</span><span class="f12 b7">[السعر] ر.س</span></div>
+      <div class="row between"><span class="f12 muted">التوصيل</span><span class="f12 b7" style="color:var(--teal-ink)">مجانًا</span></div>
+      <div class="row between"><span class="f12 muted">ضريبة القيمة المضافة 15%</span><span class="f12 b7">[القيمة] ر.س</span></div>
+      <span style="height:1px;background:var(--line)"></span>
+      <div class="row between"><span class="f13 b7">الإجمالي</span><span style="font-size:16px;font-weight:800;color:var(--teal-ink)">[السعر] ر.س</span></div>
+    </div>
+
+    <div class="note">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#B58A1B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
+      <span>الإلغاء مجاني قبل الموعد بـ 12 ساعة. وتصلك فاتورة ضريبية معتمدة فور الدفع.</span>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:0;right:0;left:0;height:112px;background:var(--surface);border-top:1px solid var(--line);padding:16px 20px;display:flex;flex-direction:column;gap:10px;z-index:5">
+    <a href="#contract" class="btn btn-navy">ادفع [السعر] ر.س</a>
+    <span class="f11 muted" style="text-align:center">دفع آمن ومشفّر · بعد الدفع تنتقل إلى العقد</span>
+  </div>
+</section>
+
+<!-- ======== عقد الاستئجار ======== -->
+<section class="screen" id="contract">
+  <div class="hdr col g14">
+    <div class="row between">
+      <a href="#payment" class="icon-btn" aria-label="رجوع"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2B2C2F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <span style="font-size:16px;font-weight:700">عقد الاستئجار</span>
+      <span style="width:36px"></span>
+    </div>
+    <div class="row g6">
+      <span class="grow" style="height:4px;border-radius:2px;background:var(--navy)"></span>
+      <span class="grow" style="height:4px;border-radius:2px;background:var(--navy)"></span>
+      <span class="grow" style="height:4px;border-radius:2px;background:var(--navy)"></span>
+      <span class="f11 b7 muted" style="margin-right:4px">3 من 3</span>
+    </div>
+  </div>
+  <div class="col g12" style="padding:16px 20px 146px">
+    <div class="card col g10" style="padding:15px">
+      <div class="row between">
+        <span class="row g8"><img src="logo.png?v=3" alt="شعار الشركة" style="width:44px;height:44px"><span class="f14 b7">عقد استئجار عاملة منزلية</span></span>
+        <span class="pill pill-gold">بانتظار توقيعك</span>
+      </div>
+      <span style="height:1px;background:var(--line)"></span>
+      <div class="row between"><span class="f12 muted">رقم العقد</span><span class="f12 b7">CT-2026-00418</span></div>
+      <div class="row between"><span class="f12 muted">الطرف الأول</span><span class="f12 b7">البوابة الاجتماعية للاستقدام</span></div>
+      <div class="row between"><span class="f12 muted">الطرف الثاني</span><span class="f12 b7">[اسم العميل]</span></div>
+      <div class="row between"><span class="f12 muted">العاملة</span><span class="f12 b7">ماريا سانتوس</span></div>
+      <div class="row between"><span class="f12 muted">المدة</span><span class="f12 b7" id="ctdur">زيارة واحدة · 4 ساعات</span></div>
+    </div>
+    <div class="card col g8" style="padding:15px">
+      <span style="font-size:13.5px;font-weight:700">بنود أساسية</span>
+      <p style="margin:0;font-size:11.5px;color:#3C4A58;line-height:1.95">١. يلتزم الطرف الأول بتوفير العاملة في الموعد المتفق عليه وتوصيلها إلى عنوان الطرف الثاني وإعادتها بعد انتهاء الخدمة.<br>٢. العاملة تابعة للطرف الأول ومكفولة منه، ولا يجوز للطرف الثاني تشغيلها خارج العنوان المتفق عليه أو لدى غيره.<br>٣. في عقود الإقامة يلتزم الطرف الثاني بتوفير غرفة مستقلة وإعاشة مناسبة ويوم راحة أسبوعي.<br>٤. الإلغاء مجاني قبل الموعد بـ 12 ساعة، وبعدها تُحتسب رسوم حسب اللائحة.<br>٥. يخضع هذا العقد لأنظمة المملكة العربية السعودية ولائحة العمالة المنزلية.</p>
+      <span class="f12 b7" style="color:var(--teal-ink)">قراءة العقد كاملًا (PDF) ›</span>
+    </div>
+    <button id="agreeBtn" style="display:flex;align-items:flex-start;gap:10px;width:100%;text-align:right">
+      <span class="agreebox" style="width:21px;height:21px;border-radius:7px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;background:var(--teal);border:1px solid var(--teal)">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4 10-10"/></svg>
+      </span>
+      <span class="f12" style="color:#3C4A58;line-height:1.7">أقرّ بأنني اطّلعت على بنود عقد الاستئجار وأوافق عليها.</span>
+    </button>
+  </div>
+  <div style="position:absolute;bottom:0;right:0;left:0;height:128px;background:var(--surface);border-top:1px solid var(--line);padding:16px 20px;display:flex;flex-direction:column;gap:10px;z-index:5">
+    <a href="#tracking" class="btn btn-navy" id="signBtn">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8.2 8 9 4.6-.8 8-4 8-9V6Z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span>وقّع العقد إلكترونيًا</span>
+    </a>
+    <span class="f11 muted" style="text-align:center;line-height:1.6">يتم التحقق من هويتك عبر نفاذ، ثم تصلك نسخة موقّعة على واتساب وفي «حجوزاتي».</span>
+  </div>
+</section>
+
+<!-- ======== تتبع الزيارة ======== -->
+<section class="screen" id="tracking">
+  <div style="background:var(--navy);padding:18px 20px 20px" class="col g14">
+    <div class="row between">
+      <a href="#bookings" class="icon-btn" style="background:rgba(255,255,255,.14);border:none" aria-label="رجوع"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <span style="font-size:16px;font-weight:700;color:#fff">تتبع الزيارة</span>
+      <span style="width:36px"></span>
+    </div>
+    <div class="col g4" style="align-items:center;padding:4px 0 2px">
+      <span class="f12" style="color:#E4E4E6">العاملة في الطريق إليك</span>
+      <span style="font-size:30px;font-weight:800;color:var(--sand)">12 دقيقة</span>
+      <span class="f11" style="color:#E4E4E6">الوصول المتوقع 9:00 صباحًا</span>
+    </div>
+  </div>
+  <div class="body-pad col g12">
+    <div class="card col g10" style="padding:14px">
+      <div class="row g12">
+        <div class="ph" style="width:46px;height:46px;border-radius:23px;flex-shrink:0"></div>
+        <div class="col g2 grow">
+          <span class="f13 b7">ماريا سانتوس</span>
+          <span class="f11 muted">العاملة · <span class="star">4.8 ★</span></span>
+        </div>
+        <span class="pill pill-teal">زيارة 4 ساعات</span>
+      </div>
+      <span style="height:1px;background:var(--line-soft)"></span>
+      <div class="row g12">
+        <div style="width:46px;height:46px;border-radius:23px;background:#EFE7DA;flex-shrink:0"></div>
+        <div class="col g2 grow">
+          <span class="f13 b7">خالد الزهراني</span>
+          <span class="f11 muted">سائق التوصيل · هونداي سوناتا · ر ب م 4471</span>
+        </div>
+        <div class="row g8">
+          <button class="icon-btn" aria-label="اتصال" style="border-color:var(--teal)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B58A1B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="card steps" style="padding:15px" id="steps"></div>
+    <a href="#bookings" class="btn btn-ghost" style="border-color:#E8C4C0;color:#A03028">إلغاء الزيارة</a>
+  </div>
+  <nav class="tabbar" data-tab="bookings"></nav>
+</section>
+
+<!-- ======== حجوزاتي ======== -->
+<section class="screen" id="bookings">
+  <div class="hdr col g14" style="padding-bottom:0">
+    <div class="row between">
+      <span style="font-size:18px;font-weight:800">حجوزاتي</span>
+      <button class="icon-btn" aria-label="تصفية"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2B2C2F" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7Z"/></svg></button>
+    </div>
+    <div style="display:flex;gap:22px" id="btabs"></div>
+  </div>
+  <div class="body-pad col g12">
+    <span class="f12 muted" id="bcount"></span>
+    <div class="col g12" id="blist"></div>
+  </div>
+  <nav class="tabbar" data-tab="bookings"></nav>
+</section>
+
+<!-- ======== حسابي ======== -->
+<section class="screen" id="account">
+  <div class="hdr col g14">
+    <span style="font-size:18px;font-weight:800;text-align:center">حسابي</span>
+    <div class="row g12">
+      <div style="width:54px;height:54px;border-radius:27px;background:var(--navy);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:17px">س ح</div>
+      <div class="col g4">
+        <span style="font-size:15.5px;font-weight:700">سعد الحارثي</span>
+        <span class="f12 muted" dir="ltr">+966 50 000 0000</span>
+        <span class="row g4" style="font-size:10.5px;font-weight:700;color:var(--teal-ink)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#B58A1B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4 10-10"/></svg>
+          <span>موثّق عبر نفاذ</span>
+        </span>
+      </div>
+    </div>
+  </div>
+  <div class="body-pad col g12">
+    <div style="display:flex;gap:10px">
+      <div class="col g4 grow" style="background:var(--navy);border-radius:16px;padding:13px">
+        <span class="f11" style="color:#E4E4E6">رصيد المحفظة</span>
+        <span class="f17 b8" style="color:#fff">[الرصيد] ر.س</span>
+      </div>
+      <div class="card col g4 grow" style="padding:13px">
+        <span class="f11 muted">حجوزات قادمة</span>
+        <span class="f17 b8" style="color:var(--navy)">2</span>
+      </div>
+    </div>
+    <div class="card col" style="overflow:hidden" id="acctlist"></div>
+    <a href="#login" class="btn" style="background:#fff;border:1px solid #E8C4C0;color:#A03028;height:50px;font-size:14px">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#A03028" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7"/><path d="m17 15 3-3-3-3"/><path d="M20 12H10"/></svg>
+      <span>تسجيل الخروج</span>
+    </a>
+    <img src="logo.png?v=3" alt="" style="width:84px;height:84px;align-self:center">
+    <span class="f11 muted" style="text-align:center">الإصدار 1.2.0 · البوابة الاجتماعية للاستقدام · س.ت [الرقم]</span>
+  </div>
+  <nav class="tabbar" data-tab="account"></nav>
+</section>
+
+</div>
+<div class="hint" id="hint">نموذج تصميم — اضغط على الأزرار للتنقل</div>
+<script src="app.js?v=3"></script>
+</body>
+</html>
