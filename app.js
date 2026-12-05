@@ -392,6 +392,21 @@
     if (box) { box.innerHTML = out; }
   }
 
+  /* ---------- إرسال الحجز للوحة التحكم (على نفس الجهاز) ---------- */
+  function sendBooking() {
+    var n = parseInt(DAYS[state.day].d2, 10);
+    var item = { worker: 'ماريا سانتوس',
+      type: state.dur === 'hour' ? 'بالساعة' : (state.dur === 'week' ? 'أسبوع' : 'شهر'),
+      date: '2026-12-' + (n < 10 ? '0' : '') + n,
+      time: state.dur === 'hour' ? SLOTS[state.slot].t : '',
+      hours: state.dur === 'hour' ? state.hours : 0 };
+    try {
+      var q = JSON.parse(localStorage.getItem('sg_app_bookings')) || [];
+      q.push(item);
+      localStorage.setItem('sg_app_bookings', JSON.stringify(q));
+    } catch (err) { /* التخزين غير متاح */ }
+  }
+
   /* ---------- الأحداث ---------- */
   function closest(e, sel) { return e.target.closest ? e.target.closest(sel) : null; }
 
@@ -428,6 +443,13 @@
 
     el = closest(e, '[data-bt]');
     if (el) { state.btab = el.getAttribute('data-bt'); renderBookings(); return; }
+
+    if (closest(e, '#signBtn')) {
+      var ab = document.querySelector('#agreeBtn .agreebox');
+      if (ab && ab.getAttribute('data-off') === '1') { e.preventDefault(); return; }
+      sendBooking();
+      return;
+    }
 
     var agree = closest(e, '#agreeBtn');
     if (agree) {
