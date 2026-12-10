@@ -22,7 +22,6 @@
   /* ---------- شريط التبويبات ---------- */
   var TABS = [
     { id: 'main', label: 'الرئيسية', href: '#main', icon: ICON.home },
-    { id: 'wallet', label: 'المحفظة', href: '#account', icon: ICON.wallet },
     { id: 'book', label: 'احجز الآن', href: '#browse', mid: true },
     { id: 'bookings', label: 'حجوزاتي', href: '#bookings', icon: ICON.cal },
     { id: 'account', label: 'حسابي', href: '#account', icon: ICON.user }
@@ -91,7 +90,7 @@
     day: 2,
     slot: 0,
     hours: 4,
-    pay: 'mada',
+    pay: 'bank',
     btab: 'next'
   };
 
@@ -254,10 +253,8 @@
 
   /* ---------- الدفع ---------- */
   var PAY = [
-    { id: 'mada', name: 'مدى · بطاقة محفوظة', note: 'تنتهي بـ 4417', badge: 'الافتراضي' },
-    { id: 'apple', name: 'Apple Pay', note: 'دفع بلمسة واحدة', badge: 'سريع' },
-    { id: 'tabby', name: 'تابي / تمارا', note: 'قسّم المبلغ على 4 دفعات', badge: 'تقسيط' },
-    { id: 'wallet', name: 'محفظة التطبيق', note: 'الرصيد [الرصيد] ر.س', badge: 'رصيد' }
+    { id: 'bank', name: 'تحويل بنكي', note: 'آيبان [آيبان الشركة] — يظهر بعد تأكيد الحجز', badge: 'الافتراضي' },
+    { id: 'office', name: 'الدفع في المكتب', note: 'أو عند وصول العاملة', badge: 'نقدي / شبكة' }
   ];
   function renderPay() {
     var out = '';
@@ -277,7 +274,7 @@
 
   /* ---------- تتبع الزيارة ---------- */
   var STEPS = [
-    { t: 'تم تأكيد الحجز', d: 'أمس 8:14 م', n: 'العقد موقّع والدفع تم بنجاح', s: 'done' },
+    { t: 'تم تأكيد الحجز', d: 'أمس 8:14 م', n: 'العقد موقّع ووصلت الدفعة', s: 'done' },
     { t: 'العاملة في الطريق', d: 'الآن', n: 'خالد الزهراني · الوصول خلال 12 دقيقة', s: 'now' },
     { t: 'بدء الخدمة', d: 'متوقع 9:00 ص', n: 'يبدأ احتساب الساعات من لحظة الوصول', s: 'next' },
     { t: 'انتهاء الخدمة', d: 'متوقع 1:00 م', n: 'بعد 4 ساعات من البدء', s: 'next' },
@@ -370,7 +367,6 @@
   /* ---------- حسابي ---------- */
   var ACCT = [
     { label: 'معلوماتي الشخصية', hint: '', href: '#account', d: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>' },
-    { label: 'البطاقات المحفوظة', hint: 'مدى · 4417', href: '#payment', d: '<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 11h18"/>' },
     { label: 'عناويني', hint: 'الطائف', href: '#account', d: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>' },
     { label: 'العاملات المفضلة', hint: '3', href: '#browse', d: '<path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7-2.8c0 4.8-7 14.8-7 14.8Z"/>' },
     { label: 'العقود والفواتير', hint: '', href: '#contract', d: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>' },

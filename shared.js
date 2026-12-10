@@ -19,10 +19,10 @@ var M={};
 function def(id,title,cols,rows){M[id]={id:id,title:title,cols:cols.map(function(c){return {k:c[0],l:c[1],t:c[2]||'text',o:c[3]}}),seed:rows}}
 function names(t){return function(db){return [''].concat(db[t].map(function(r){return r.name}))}}
 
-def('bookings','الطلبات والحجوزات',[['no','رقم الحجز'],['status','الحالة','select',BST],['customer','العميل','select',names('customers')],['worker','العاملة','select',names('workers')],['type','نوع الحجز','select',TYPES],['date','التاريخ','date'],['time','الوقت'],['hours','عدد الساعات','number'],['driver','السائق','select',names('drivers')],['address','العنوان'],['phone','جوال العميل'],['note','ملاحظات'],['amount','المبلغ قبل الضريبة','number'],['source','المصدر','select',['المكتب','تطبيق العميل']]],
-[['BK-1001','مؤكد','عميل تجريبي 1','ماريا سانتوس','بالساعة',day(0),'9:00 ص',4,'سائق تجريبي 1','حي الجال','0500000001','',120,'المكتب'],
- ['BK-1002','جديد','عميل تجريبي 2','هيلين تسفاي','بالساعة',day(0),'2:00 م',5,'','حي شهار','0500000002','',125,'المكتب'],
- ['BK-1003','مؤكد','عميل تجريبي 3','غريس واينجي','شهر',day(2),'',0,'سائق تجريبي 2','حي الحوية','0500000003','',2800,'المكتب']]);
+def('bookings','الطلبات والحجوزات',[['no','رقم الحجز'],['status','الحالة','select',BST],['customer','العميل','select',names('customers')],['worker','العاملة','select',names('workers')],['type','نوع الحجز','select',TYPES],['date','التاريخ','date'],['time','الوقت'],['hours','عدد الساعات','number'],['driver','السائق','select',names('drivers')],['address','العنوان'],['phone','جوال العميل'],['note','ملاحظات'],['amount','المبلغ قبل الضريبة','number'],['source','المصدر','select',['المكتب','تطبيق العميل']],['paid','الدفع','select',['','أرسل التحويل','مدفوع']]],
+[['BK-1001','مؤكد','عميل تجريبي 1','ماريا سانتوس','بالساعة',day(0),'9:00 ص',4,'سائق تجريبي 1','حي الجال','0500000001','',120,'المكتب',''],
+ ['BK-1002','جديد','عميل تجريبي 2','هيلين تسفاي','بالساعة',day(0),'2:00 م',5,'','حي شهار','0500000002','',125,'المكتب','أرسل التحويل'],
+ ['BK-1003','مؤكد','عميل تجريبي 3','غريس واينجي','شهر',day(2),'',0,'سائق تجريبي 2','حي الحوية','0500000003','',2800,'المكتب','']]);
 def('customers','العملاء',[['name','اسم العميل'],['phone','الجوال'],['city','المدينة'],['address','العنوان'],['notes','ملاحظات'],['nid','رقم الهوية الوطنية']],
 [['عميل تجريبي 1','0500000001','الطائف','حي الجال','','1000000001'],['عميل تجريبي 2','0500000002','الطائف','حي شهار','','1000000002'],['عميل تجريبي 3','0500000003','الطائف','حي الحوية','','1000000003']]);
 def('contracts','العقود',[['no','رقم العقد'],['customer','العميل','select',names('customers')],['worker','العاملة','select',names('workers')],['type','المدة','select',TYPES],['start','البداية','date'],['end','النهاية','date'],['status','الحالة','select',['بانتظار التوقيع','ساري','منتهي','ملغي']]],
@@ -70,7 +70,7 @@ def('complaints','شكاوى العملاء',[['date','التاريخ','date'],[
 
 var PREFIX={bookings:['BK-',1000],invoices:['INV-',3000],contracts:['CT-',2000],mediation:['MD-',5000],recruit:['RC-',0]};
 var TERMS='١. العاملة تابعة للشركة ومكفولة منها، ولا يجوز تشغيلها خارج العنوان المتفق عليه.\n٢. الشركة مسؤولة عن توصيل العاملة وإعادتها.\n٣. في عقود الإقامة يوفر العميل غرفة مستقلة وإعاشة ويوم راحة أسبوعي.\n٤. الإلغاء مجاني قبل الموعد بـ 12 ساعة.';
-var SETTINGS={name:'شركة البوابة الاجتماعية للاستقدام',cr:'',vatNo:'',vat:15,phone:'',minHours:4,cancelHours:12,cities:'الطائف'};
+var SETTINGS={name:'شركة البوابة الاجتماعية للاستقدام',cr:'',vatNo:'',vat:15,phone:'',minHours:4,cancelHours:12,cities:'الطائف',bankName:'',bankHolder:'',iban:''};
 var SLOTS=['9:00 ص','11:00 ص','1:00 م','3:00 م','5:00 م','7:00 م'];
 /* الأقسام التي تبدأ بها قاعدة بيانات جديدة حتى لو بدون بيانات تجريبية */
 var LOOKUPS=['packages','prices','grades','families','jobs','reasons','services','doctypes','languages','roles','branches'];
@@ -85,6 +85,8 @@ function clash(x,y){if(x.worker!==y.worker||x.date>endOf(y)||y.date>endOf(x))ret
 function active(b){return b.status!=='ملغي'&&b.status!=='مكتمل'&&!!b.worker}
 function conflicts(db){var out=[],a=db.bookings.filter(active);
  for(var i=0;i<a.length;i++)for(var j=i+1;j<a.length;j++)if(clash(a[i],a[j]))out.push(a[i].worker+' محجوزة مرتين: '+a[i].no+' و '+a[j].no);return out}
+/* المكتب تأكد من وصول التحويل: يتعلّم الحجز وفاتورته مدفوعين */
+function markPaid(db,b,touch){b.paid='مدفوع';touch('bookings',b);db.invoices.forEach(function(v){if(v.booking===b.no&&v.status!=='مدفوعة'){v.status='مدفوعة';v.pay='تحويل';touch('invoices',v)}})}
 /* ينقل الحجز للمرحلة التالية. add(قسم, سجل) و touch(قسم, سجل) يحفظان التغيير. يرجّع رسالة خطأ أو '' */
 function advance(db,b,add,touch){var i=BST.indexOf(b.status),n=BST[i+1];
  if(i<0||i>=4)return 'لا يمكن تغيير حالة هذا الحجز';
@@ -93,8 +95,8 @@ function advance(db,b,add,touch){var i=BST.indexOf(b.status),n=BST[i+1];
  if(w&&(n==='جارية'||n==='مكتمل')){w.status=n==='جارية'?'في خدمة':'متاحة';touch('workers',w)}
  if(n==='في الطريق')add('trips',{date:b.date,time:b.time,driver:b.driver,worker:b.worker,kind:'توصيل',address:b.address||(db.customers.filter(function(c){return c.name===b.customer})[0]||{}).address||'',status:'في الطريق'});
  if(n==='جارية')db.trips.forEach(function(t){if(t.worker===b.worker&&t.date===b.date&&t.status==='في الطريق'){t.status='تمت';touch('trips',t)}});
- if(n==='مكتمل'&&!db.invoices.some(function(v){return v.booking===b.no}))add('invoices',{no:nextNo(db,'invoices'),date:day(0),customer:b.customer,booking:b.no,amount:b.amount,pay:'نقدي',status:'غير مدفوعة'});
+ if(n==='مكتمل'&&!db.invoices.some(function(v){return v.booking===b.no}))add('invoices',{no:nextNo(db,'invoices'),date:day(0),customer:b.customer,booking:b.no,amount:b.amount,pay:b.paid==='مدفوع'?'تحويل':'نقدي',status:b.paid==='مدفوع'?'مدفوعة':'غير مدفوعة'});
  return ''}
-var SG={M:M,NATS:NATS,BST:BST,MST:MST,RCV:RCV,nowStamp:nowStamp,TYPES:TYPES,PREFIX:PREFIX,TERMS:TERMS,SETTINGS:SETTINGS,SLOTS:SLOTS,LOOKUPS:LOOKUPS,pad:pad,iso:iso,day:day,seedRows:seedRows,nextNo:nextNo,price:price,endOf:endOf,hourOf:hourOf,clash:clash,active:active,conflicts:conflicts,advance:advance};
+var SG={M:M,NATS:NATS,BST:BST,MST:MST,RCV:RCV,nowStamp:nowStamp,TYPES:TYPES,PREFIX:PREFIX,TERMS:TERMS,SETTINGS:SETTINGS,SLOTS:SLOTS,LOOKUPS:LOOKUPS,pad:pad,iso:iso,day:day,seedRows:seedRows,nextNo:nextNo,price:price,endOf:endOf,hourOf:hourOf,clash:clash,active:active,conflicts:conflicts,advance:advance,markPaid:markPaid};
 if(typeof module!=='undefined'&&module.exports)module.exports=SG;else root.SG=SG;
 })(this);

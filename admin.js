@@ -87,11 +87,13 @@ function notices(){var n=[];db.bookings.filter(function(b){return b.status==='ج
  if(canSee('schedule'))SG.conflicts(db).forEach(function(c){n.push(['تعارض مواعيد',c,'schedule'])});
  var lim=day(30);db.workers.forEach(function(w){if(w.iqamaEnd&&w.iqamaEnd<=lim)n.push(['إقامة قاربت على الانتهاء',w.name+' · '+w.iqamaEnd,'workers'])});
  db.drivers.forEach(function(w){if(w.licenseEnd&&w.licenseEnd<=lim)n.push(['رخصة قاربت على الانتهاء',w.name+' · '+w.licenseEnd,'drivers'])});
- db.complaints.filter(function(c){return c.status&&c.status!=='مغلقة'}).forEach(function(c){n.push(['شكوى لم تغلق',c.customer+' · '+c.text,'complaints'])});return n}
+ db.complaints.filter(function(c){return c.status&&c.status!=='مغلقة'}).forEach(function(c){n.push(['شكوى لم تغلق',c.customer+' · '+c.text,'complaints'])});db.bookings.filter(function(b){return b.paid==='أرسل التحويل'&&b.status!=='ملغي'}).forEach(function(b){n.unshift(['تحويل بانتظار التأكيد',b.no+' · '+b.customer+' · '+money(b.amount)+' قبل الضريبة','bookings'])});
+ db.bookings.filter(function(b){return b.paid==='مدفوع'&&b.status==='ملغي'}).forEach(function(b){n.unshift(['حجز ملغي ومدفوع — راجع الاسترجاع',b.no+' · '+b.customer,'bookings'])});return n}
 function sum(a,f){return a.reduce(function(s,r){return s+(+r[f]||0)},0)}
 
 /* ---- الصفحات ---- */
-function bookingActions(b){if(!canWrite('bookings'))return '';var h='',i=BST.indexOf(b.status);if(i>=0&&i<4)h+=btn('next',b._id,'← '+BST[i+1],'gold')+btn('cancel',b._id,'إلغاء','red');return h}
+function payAction(b){return (canWrite('bookings')||canWrite('invoices'))&&b.paid!=='مدفوع'&&b.status!=='ملغي'&&b.status!=='جديد'?btn('paid',b._id,'تأكيد التحويل'):''}
+function bookingActions(b){if(!canWrite('bookings'))return payAction(b);var h=payAction(b),i=BST.indexOf(b.status);if(i>=0&&i<4)h+=btn('next',b._id,'← '+BST[i+1],'gold')+btn('cancel',b._id,'إلغاء','red');return h}
 var PAGES={
 home:function(){var t=day(0),today=db.bookings.filter(function(b){return b.date===t&&b.status!=='ملغي'});
  var k=[['حجوزات جديدة',db.bookings.filter(function(b){return b.status==='جديد'}).length,'bookings'],['حجوزات اليوم',today.length,'schedule'],['عاملات متاحات',db.workers.filter(function(w){return w.status==='متاحة'}).length,'workers'],['العملاء',db.customers.length,'customers'],['إيرادات الفواتير',money(sum(db.invoices,'amount')),'finreport'],['شكاوى مفتوحة',db.complaints.filter(function(c){return c.status&&c.status!=='مغلقة'}).length,'complaints']].filter(function(x){return canSee(x[2])});
@@ -109,7 +111,7 @@ finreport:function(){var inv=sum(db.invoices,'amount'),vat=inv*(+db.settings.vat
  var un=sum(db.invoices.filter(function(i){return i.status!=='مدفوعة'}),'amount');
  return '<div class="kpis">'+[['الإيرادات قبل الضريبة',money(inv)],['ضريبة المخرجات',money(vat)],['إجمالي المصروفات',money(ex+hr+cat)],['صافي (قبل الرواتب)',money(inv-ex-hr-cat)],['غير محصّل',money(un)]].map(function(x){return '<div class="kpi"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join('')+'</div><div class="card">'+table(['البند','المبلغ'],[['مصروفات عامة',money(ex)],['مصروفات التوظيف',money(hr)],['الإعاشة',money(cat)],['رواتب الموظفين الشهرية',money(sal)]])+'<div class="bar" style="margin-top:12px"><button data-act="print">طباعة</button></div></div>'},
 terms:function(){return '<div class="card"><textarea id="terms" rows="12">'+esc(db.terms)+'</textarea><div class="bar" style="margin-top:12px"><button class="pri" data-act="saveterms">حفظ</button></div></div>'},
-settings:function(){var s=db.settings,f=[['name','اسم الشركة'],['cr','السجل التجاري'],['vatNo','الرقم الضريبي'],['vat','نسبة الضريبة %'],['phone','هاتف الشركة'],['minHours','أقل عدد ساعات'],['cancelHours','الإلغاء المجاني قبل (ساعة)'],['cities','المدن المخدومة']];
+settings:function(){var s=db.settings,f=[['name','اسم الشركة'],['cr','السجل التجاري'],['vatNo','الرقم الضريبي'],['vat','نسبة الضريبة %'],['phone','هاتف الشركة'],['minHours','أقل عدد ساعات'],['cancelHours','الإلغاء المجاني قبل (ساعة)'],['cities','المدن المخدومة'],['bankName','البنك (للتحويل)'],['bankHolder','اسم صاحب الحساب'],['iban','رقم الآيبان']];
  return '<div class="card"><div class="kpis">'+f.map(function(x){return '<label>'+x[1]+'<br><input style="width:100%" data-set="'+x[0]+'" value="'+esc(s[x[0]])+'"></label>'}).join('')+'</div><div class="bar"><button class="pri" data-act="saveset">حفظ</button>'+(SERVER?'':'<button class="red" data-act="reset">إرجاع البيانات التجريبية</button>')+(SERVER?'<a class="dl" href="api/backup" download>⬇ تنزيل نسخة احتياطية</a>':'')+'</div></div>'}
 };
 function listRows(m){var w=canWrite(m.id);var rows=db[m.id].filter(function(r){if((m.id==='bookings'||m.id==='mediation')&&flt&&r.status!==flt)return false;return !q||m.cols.some(function(c){return String(r[c.k]||'').indexOf(q)>-1})});
@@ -198,7 +200,7 @@ function route(){if(!db)return;var h=location.hash.slice(1);cur=(PAGES.hasOwnPro
 function find(t,id){return db[t].filter(function(r){return r._id===id})[0]}
 function openForm(m,row){var d=$('#dlg'),isUser=SERVER&&m.id==='users';
  var need=function(k){return k==='name'||((m.id==='bookings'||m.id==='contracts')&&(k==='customer'||k==='worker'))||(m.id==='mediation'&&k==='customer')||(m.id==='ads'&&(k==='title'||k==='text'))?' required':''};
- d.innerHTML='<form novalidate><h3>'+(row?'تعديل':'إضافة')+' — '+m.title+'</h3>'+m.cols.map(function(c){
+ d.innerHTML='<form novalidate><h3>'+(row?'تعديل':'إضافة')+' — '+m.title+'</h3>'+m.cols.filter(function(c){return !(m.id==='bookings'&&c.k==='paid')}).map(function(c){
   if(SERVER&&c.k==='no')return '<label>'+c.l+'<input disabled value="'+esc(row?row.no:'يُحدد عند الحفظ')+'"></label>';
   var v=row?row[c.k]:(c.k==='no'&&SG.PREFIX[m.id]?SG.nextNo(db,m.id):c.t==='date'&&c.k!=='arrival'?day(0):'');
   if(c.t==='select'){var o=typeof c.o==='function'?c.o(db):c.o;if(v&&o.indexOf(v)<0)o=o.concat(v);return '<label>'+c.l+'<select name="'+c.k+'"'+need(c.k)+'>'+o.map(function(x){return '<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></label>'}
@@ -229,6 +231,9 @@ document.addEventListener('click',function(e){if(e.target.id==='menu'){$('#side'
  else if(a==='next'||a==='cancel'){if(a==='cancel'&&!confirm('تأكيد إلغاء الحجز؟'))return;var b=find('bookings',id);
   if(SERVER){el.disabled=true;act('POST','bookings/'+id+'/'+a,{ver:b._v});return}
   if(a==='cancel')b.status='ملغي';else{var x=SG.advance(db,b,add,function(){});if(x)alert(x)}save();render()}
+ else if(a==='paid'){var p=find('bookings',id);if(!confirm('تأكدت من وصول المبلغ في حساب الشركة للحجز '+p.no+'؟'))return;
+  if(SERVER){el.disabled=true;act('POST','bookings/'+id+'/paid',{ver:p._v});return}
+  SG.markPaid(db,p,function(){});save();render()}
  else if(a==='tab'){flt=id?SG.MST.concat(SG.RCV)[id-1]:'';render()}
  else if(a==='rcv')openReceive(id);
  else if(a==='receipt')openReceipt(find('mediation',id));
