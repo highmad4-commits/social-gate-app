@@ -83,10 +83,13 @@
     { id: 'stay', label: 'بالإقامة', hint: 'أسبوع أو شهر · تقيم عندك', unit: 'للشهر' }
   ];
 
+  /* المتاح حاليًا: الإقامة بالشهر فقط */
+  var OFF = { hour: true, week: true };
+
   var state = {
-    kind: 'hour',      // hour | stay
+    kind: 'stay',      // hour | stay
     nat: 'all',
-    dur: 'hour',       // hour | week | month
+    dur: 'month',      // hour | week | month
     day: 2,
     slot: 0,
     hours: 4,
@@ -106,7 +109,7 @@
         '<span class="pill ' + p.cls + '" style="font-size:10px">' + p.tag + '</span></div>' +
         '<span style="font-size:13.5px;font-weight:700">' + p.name + '</span>' +
         '<span style="font-size:11.5px" class="muted">' + p.flag + ' · <span class="star">' + p.rate + ' ★</span></span>' +
-        '<span class="f13 b7" style="color:var(--navy)">[السعر] ر.س <span class="f11 b5 muted">للساعة</span></span></a>';
+        '<span class="f13 b7" style="color:var(--navy)">[السعر] ر.س <span class="f11 b5 muted">للشهر</span></span></a>';
     }
     box.innerHTML = out;
   }
@@ -117,7 +120,7 @@
     if (kt) {
       var h = '';
       for (var i = 0; i < KINDS.length; i++) {
-        h += '<button class="tabnav' + (KINDS[i].id === state.kind ? ' on' : '') + '" data-kind="' + KINDS[i].id + '">' + KINDS[i].label + '</button>';
+        h += '<button class="tabnav' + (KINDS[i].id === state.kind ? ' on' : '') + '"' + (OFF[KINDS[i].id] ? ' disabled style="opacity:.45">' + KINDS[i].label + ' · غير متاح حاليًا' : ' data-kind="' + KINDS[i].id + '">' + KINDS[i].label) + '</button>';
       }
       kt.innerHTML = h;
     }
@@ -184,7 +187,7 @@
     if (seg) {
       var h = '';
       for (var i = 0; i < DURS.length; i++) {
-        h += '<button class="' + (DURS[i].id === state.dur ? 'on' : '') + '" data-dur="' + DURS[i].id + '">' + DURS[i].label + '</button>';
+        h += OFF[DURS[i].id] ? '<button disabled style="opacity:.45">' + DURS[i].label + '<br><span class="f10">غير متاح</span></button>' : '<button class="' + (DURS[i].id === state.dur ? 'on' : '') + '" data-dur="' + DURS[i].id + '">' + DURS[i].label + '</button>';
       }
       seg.innerHTML = h;
     }

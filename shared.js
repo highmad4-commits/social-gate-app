@@ -31,7 +31,7 @@ def('mediation','عقود التوسط',[['no','رقم العقد'],['status','�
 [['MD-5001','موافقة السفارة الأجنبية','عميل تجريبي 1','مكتب تجريبي','الفلبين','عاملة منزلية','مرشحة تجريبية','—',9000,day(-5),'','',''],
  ['MD-5002','وصل للمملكة العربية السعودية','عميل تجريبي 2','مكتب تجريبي','إثيوبيا','عاملة منزلية','مرشحة تجريبية ٢','—',7500,day(-60),'','X0000002',day(-1)]]);
 def('ads','الإعلانات',[['title','عنوان الإعلان'],['text','نص الإعلان'],['status','الحالة','select',['منشور','متوقف']],['date','يبدأ من','date'],['end','ينتهي في','date']],
-[['عرض تجريبي','خصم على أول زيارة بالساعة هذا الأسبوع.','منشور',day(0),day(7)]]);
+[['عرض تجريبي','عرض تجريبي على الإقامة الشهرية.','منشور',day(0),day(7)]]);
 def('packages','الباقات ومدة الخدمة',[['name','اسم الباقة'],['type','المدة','select',TYPES],['visits','عدد الزيارات','number'],['hours','ساعات الزيارة','number'],['active','الحالة','select',['مفعلة','متوقفة']]],
 [['زيارة مفردة','بالساعة',1,4,'مفعلة'],['باقة 4 زيارات','بالساعة',4,4,'مفعلة'],['إقامة أسبوع','أسبوع',1,0,'مفعلة'],['إقامة شهر','شهر',1,0,'مفعلة']]);
 def('prices','أسعار الخدمات حسب الجنسية',[['nat','الجنسية','select',NATS],['hour','سعر الساعة','number'],['week','سعر الأسبوع','number'],['month','سعر الشهر','number']],
@@ -70,7 +70,10 @@ def('complaints','شكاوى العملاء',[['date','التاريخ','date'],[
 
 var PREFIX={bookings:['BK-',1000],invoices:['INV-',3000],contracts:['CT-',2000],mediation:['MD-',5000],recruit:['RC-',0]};
 var TERMS='١. العاملة تابعة للشركة ومكفولة منها، ولا يجوز تشغيلها خارج العنوان المتفق عليه.\n٢. الشركة مسؤولة عن توصيل العاملة وإعادتها.\n٣. في عقود الإقامة يوفر العميل غرفة مستقلة وإعاشة ويوم راحة أسبوعي.\n٤. الإلغاء مجاني قبل الموعد بـ 12 ساعة.';
-var SETTINGS={name:'شركة البوابة الاجتماعية للاستقدام',cr:'',vatNo:'',vat:15,phone:'',minHours:4,cancelHours:12,cities:'الطائف',bankName:'',bankHolder:'',iban:''};
+var SETTINGS={name:'شركة البوابة الاجتماعية للاستقدام',cr:'',vatNo:'',vat:15,phone:'',minHours:4,cancelHours:12,cities:'الطائف',bankName:'',bankHolder:'',iban:'',hourOn:'متوقف',weekOn:'متوقف',monthOn:'مفعل'};
+/* أنواع الحجز المفتوحة للعميل في التطبيق (المكتب يقدر يسجّل أي نوع) */
+var TYPE_KEY={'بالساعة':'hourOn','أسبوع':'weekOn','شهر':'monthOn'};
+function openTypes(s){return TYPES.filter(function(t){return s[TYPE_KEY[t]]==='مفعل'})}
 var SLOTS=['9:00 ص','11:00 ص','1:00 م','3:00 م','5:00 م','7:00 م'];
 /* الأقسام التي تبدأ بها قاعدة بيانات جديدة حتى لو بدون بيانات تجريبية */
 var LOOKUPS=['packages','prices','grades','families','jobs','reasons','services','doctypes','languages','roles','branches'];
@@ -97,6 +100,6 @@ function advance(db,b,add,touch){var i=BST.indexOf(b.status),n=BST[i+1];
  if(n==='جارية')db.trips.forEach(function(t){if(t.worker===b.worker&&t.date===b.date&&t.status==='في الطريق'){t.status='تمت';touch('trips',t)}});
  if(n==='مكتمل'&&!db.invoices.some(function(v){return v.booking===b.no}))add('invoices',{no:nextNo(db,'invoices'),date:day(0),customer:b.customer,booking:b.no,amount:b.amount,pay:b.paid==='مدفوع'?'تحويل':'نقدي',status:b.paid==='مدفوع'?'مدفوعة':'غير مدفوعة'});
  return ''}
-var SG={M:M,NATS:NATS,BST:BST,MST:MST,RCV:RCV,nowStamp:nowStamp,TYPES:TYPES,PREFIX:PREFIX,TERMS:TERMS,SETTINGS:SETTINGS,SLOTS:SLOTS,LOOKUPS:LOOKUPS,pad:pad,iso:iso,day:day,seedRows:seedRows,nextNo:nextNo,price:price,endOf:endOf,hourOf:hourOf,clash:clash,active:active,conflicts:conflicts,advance:advance,markPaid:markPaid};
+var SG={M:M,NATS:NATS,BST:BST,MST:MST,RCV:RCV,nowStamp:nowStamp,TYPES:TYPES,PREFIX:PREFIX,TERMS:TERMS,SETTINGS:SETTINGS,SLOTS:SLOTS,LOOKUPS:LOOKUPS,pad:pad,iso:iso,day:day,seedRows:seedRows,nextNo:nextNo,price:price,endOf:endOf,hourOf:hourOf,clash:clash,active:active,conflicts:conflicts,advance:advance,markPaid:markPaid,openTypes:openTypes};
 if(typeof module!=='undefined'&&module.exports)module.exports=SG;else root.SG=SG;
 })(this);

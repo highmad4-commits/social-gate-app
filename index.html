@@ -112,7 +112,7 @@ img[src^="logo"]{mix-blend-mode:multiply}
 <section class="screen" id="login" style="background:#fff">
   <div style="height:292px;padding:14px 24px 0;align-items:center" class="col g4">
     <img src="logo.png?v=3" alt="شركة البوابة الاجتماعية للاستقدام" style="width:200px;height:200px;display:block">
-    <p style="margin:0;font-size:12.5px;color:var(--muted);line-height:1.7;text-align:center">احجز عاملة منزلية بالساعة، أو بالإقامة لأسبوع أو شهر — ونوصّلها لبيتك ونرجّعها.</p>
+    <p style="margin:0;font-size:12.5px;color:var(--muted);line-height:1.7;text-align:center">احجز عاملة منزلية بالإقامة الشهرية — ونوصّلها لبيتك ونرجّعها.</p>
   </div>
   <div class="sheet col g12" style="top:282px;bottom:0;border-radius:28px 28px 0 0;border-top:3px solid #C79A22;padding:20px 24px;overflow-y:auto">
     <span class="f17 b7">تسجيل الدخول</span>
@@ -176,17 +176,17 @@ img[src^="logo"]{mix-blend-mode:multiply}
     </a>
 
     <div style="display:flex;gap:11px">
-      <a href="#browse" data-kind="hour" class="col g6" style="flex:1;border-radius:18px;background:var(--navy);padding:15px;position:relative;overflow:hidden">
+      <a aria-disabled="true" class="col g6" style="opacity:.45;flex:1;border-radius:18px;background:var(--navy);padding:15px;position:relative;overflow:hidden">
         <div style="position:absolute;left:-26px;top:-26px;width:104px;height:104px;border-radius:52px;background:var(--teal);opacity:.4"></div>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E3BE5C" stroke-width="1.8" stroke-linecap="round" style="position:relative" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
         <span class="f15 b8" style="color:#fff;position:relative">بالساعة</span>
-        <span class="f11" style="color:#E4E4E6;position:relative;line-height:1.6">زيارة تنظيف أو طبخ<br>تبدأ من [السعر] للساعة</span>
+        <span class="f11" style="color:#E4E4E6;position:relative;line-height:1.6">غير متاح حاليًا</span>
       </a>
       <a href="#browse" data-kind="stay" class="col g6" style="flex:1;border-radius:18px;background:var(--teal-ink);padding:15px;position:relative;overflow:hidden">
         <div style="position:absolute;left:-26px;top:-26px;width:104px;height:104px;border-radius:52px;background:#B58A1B;opacity:.5"></div>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E3BE5C" stroke-width="1.8" stroke-linecap="round" style="position:relative" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M10 21v-6h4v6"/></svg>
         <span class="f15 b8" style="color:#fff;position:relative">بالإقامة</span>
-        <span class="f11" style="color:#F6EDD3;position:relative;line-height:1.6">أسبوع أو شهر في منزلك<br>تبدأ من [السعر]</span>
+        <span class="f11" style="color:#F6EDD3;position:relative;line-height:1.6">شهر كامل في منزلك<br>تبدأ من [السعر]</span>
       </a>
     </div>
 
@@ -281,8 +281,8 @@ img[src^="logo"]{mix-blend-mode:multiply}
     </div>
     <div class="card col g10" style="padding:14px">
       <span class="f14 b7">الأسعار</span>
-      <div class="row between"><span class="f12 muted">الساعة (أقل من 4 ساعات)</span><span class="f12 b7">[السعر] ر.س</span></div>
-      <div class="row between"><span class="f12 muted">الأسبوع — إقامة</span><span class="f12 b7">[السعر] ر.س</span></div>
+      <div class="row between"><span class="f12 muted">الساعة</span><span class="f12 b7">غير متاح حاليًا</span></div>
+      <div class="row between"><span class="f12 muted">الأسبوع — إقامة</span><span class="f12 b7">غير متاح حاليًا</span></div>
       <div class="row between"><span class="f12 muted">الشهر — إقامة</span><span class="f12 b7">[السعر] ر.س</span></div>
       <div class="row between"><span class="f12 muted">التوصيل ذهابًا وإيابًا</span><span class="f12 b7" style="color:var(--teal-ink)">مشمول</span></div>
     </div>
@@ -605,6 +605,6 @@ img[src^="logo"]{mix-blend-mode:multiply}
 
 </div>
 <div class="hint" id="hint">نموذج تصميم — اضغط على الأزرار للتنقل</div>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
