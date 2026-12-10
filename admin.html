@@ -52,20 +52,28 @@ dialog form{padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 dialog h3{grid-column:1/-1;margin:0}dialog label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--mut)}
 dialog .acts{grid-column:1/-1;display:flex;gap:8px}
 #menu{display:none}
+a.dl{border:1px solid var(--line);border-radius:9px;padding:8px 14px;color:inherit;text-decoration:none}
+[hidden]{display:none !important}.demo.off{background:#FBE5E3;color:#A03028}.err{color:#A03028;font-weight:700;font-size:13px}
+#auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--dark)}
+#auth .box{background:#fff;border-radius:18px;border-top:4px solid var(--gold);padding:24px;width:min(380px,100%);display:flex;flex-direction:column;gap:12px;text-align:center}
+#auth img{width:110px;height:110px;align-self:center}#auth h2{margin:0;font-size:17px}#auth p{margin:0;color:var(--mut)}
+#auth label{display:flex;flex-direction:column;gap:5px;text-align:right;font-size:13px}#auth label.chk{flex-direction:row;align-items:center;gap:8px}
 @media(max-width:820px){aside{position:fixed;right:-260px;z-index:9;transition:.2s}aside.open{right:0}#menu{display:inline-block}dialog form{grid-template-columns:1fr}}
 @media print{aside,header,.bar,button{display:none}}
 </style>
 </head>
 <body>
-<div id="app">
+<div id="auth" hidden></div>
+<div id="app" hidden>
 <aside id="side"><div class="brand"><img src="logo.png?v=3" alt="الشعار"><b>شركة البوابة الاجتماعية<br>للاستقدام</b></div><nav id="nav"></nav></aside>
 <main>
 <header><div class="bar" style="margin:0"><button id="menu" aria-label="القائمة">☰</button><h1 id="title"></h1></div>
-<span class="demo">نسخة تجريبية · البيانات والأرقام للعرض فقط ومحفوظة على هذا الجهاز</span></header>
+<div class="bar" style="margin:0"><span class="demo" id="mode">نسخة تجريبية · البيانات والأرقام للعرض فقط ومحفوظة على هذا الجهاز</span><div id="user" class="bar" style="margin:0"></div></div></header>
 <div id="view"></div>
 </main>
 </div>
 <dialog id="dlg"></dialog>
-<script src="admin.js?v=1"></script>
+<script src="shared.js?v=2"></script>
+<script src="admin.js?v=4"></script>
 </body>
 </html>
