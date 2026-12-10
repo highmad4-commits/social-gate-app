@@ -133,11 +133,12 @@ function openReceive(id){var d=$('#dlg'),r=find('mediation',id),c=db.customers.f
   '<label>تاريخ الاستلام<input type="date" name="d" value="'+esc(plan[0])+'"></label><label>ساعة الاستلام<input type="time" name="t" value="'+esc(plan[1])+'"></label>'+
   '<div style="grid-column:1/-1"><button type="button" class="gold" data-send>١. إنشاء كود وإرساله للعميل</button><div data-sent style="margin-top:8px"></div></div>'+
   '<label style="grid-column:1/-1">٢. الكود الذي مع العميل<input name="code" inputmode="numeric" maxlength="6" autocomplete="off" dir="ltr"></label>'+
+  '<details style="grid-column:1/-1"><summary>تفويض شخص آخر لاستلام العاملة (اختياري)</summary><div class="dgrid">'+DLG.map(function(x){return '<label>'+x[1]+'<input name="'+x[0]+'" maxlength="80" autocomplete="off"></label>'}).join('')+'</div></details>'+
   '<div class="err" role="alert" style="grid-column:1/-1"></div><div class="acts"><button class="pri">تأكيد الاستلام</button><button type="button" data-close>إغلاق</button></div></form>';
  var f=d.querySelector('form'),err=f.querySelector('.err'),sent=f.querySelector('[data-sent]');
  if(r.rcvSentAt)sent.textContent='آخر كود أُرسل: '+r.rcvSentAt;
  f.querySelector('[data-close]').onclick=function(){d.close();render()};
- function show(code,phone){var msg='عزيزنا العميل '+r.customer+'\nموعد استلام العاملة '+r.maid+': '+f.d.value+' الساعة '+f.t.value+'\nكود الاستلام: '+code+'\nلا تعطِ الكود للموظف إلا عند استلام العاملة.\n'+db.settings.name;
+ function show(code,phone){var msg='عزيزنا العميل '+r.customer+'\nموعد استلام العاملة '+r.maid+': '+f.d.value+' الساعة '+f.t.value+'\nكود الاستلام: '+code+'\nلا تعطِ الكود للموظف إلا عند استلام العاملة. وإن فوّضت شخصًا بالاستلام فأعطه الكود.\n'+db.settings.name;
   var n=waNumber(phone);
   sent.innerHTML=(n?'<a class="dl" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+n+'?text='+encodeURIComponent(msg)+'">إرسال الكود بالواتساب</a>':'<span class="err">رقم الجوال غير صالح للواتساب</span>')+
    (SERVER?'':'<p>نسخة تجريبية، الكود هو: <b dir="ltr">'+esc(code)+'</b></p>')}
@@ -145,23 +146,34 @@ function openReceive(id){var d=$('#dlg'),r=find('mediation',id),c=db.customers.f
   if(!f.d.value||!f.t.value){err.textContent='حدد تاريخ وساعة الاستلام';return}
   if(SERVER){var b=this;b.disabled=true;api('POST','mediation/'+id+'/code',{date:f.d.value,time:f.t.value,ver:r._v}).then(function(j){show(j.code,j.phone);return refresh(false).then(function(){r=find('mediation',id)})}).catch(function(x){err.textContent=x.message}).then(function(){b.disabled=false});return}
   if(!c.phone){err.textContent='أضف رقم جوال العميل أولًا';return}
+  var miss=paperMissing(r,c);if(miss){err.textContent=miss;return}
   r._code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);r.rcvPlan=f.d.value+' '+f.t.value;r.rcvSentAt=SG.nowStamp();save();show(r._code,c.phone)};
  f.onsubmit=function(e){e.preventDefault();err.textContent='';var code=f.code.value.replace(/[٠-٩]/g,function(x){return '٠١٢٣٤٥٦٧٨٩'.indexOf(x)}).replace(/\D/g,'');
   if(code.length!==6){err.textContent='اكتب الكود المكوّن من ٦ أرقام';return}
-  if(SERVER){api('POST','mediation/'+id+'/receive',{code:code,ver:r._v}).then(function(){d.close();return refresh(false)}).then(function(){var n=find('mediation',id);if(n&&n.status===SG.RCV)openReceipt(n)}).catch(function(x){err.textContent=x.message});return}
+  var g={};DLG.forEach(function(x){g[x[0]]=f[x[0]].value.trim()});
+  if((g.dName||g.dId||g.dRole)&&!(g.dName&&g.dId)){err.textContent='للتفويض اكتب اسم المفوَّض ورقم هويته';return}
+  if(SERVER){api('POST','mediation/'+id+'/receive',Object.assign({code:code,ver:r._v},g)).then(function(){d.close();return refresh(false)}).then(function(){var n=find('mediation',id);if(n&&n.status===SG.RCV)openReceipt(n)}).catch(function(x){err.textContent=x.message});return}
   if(code!==r._code){err.textContent=r._code?'الكود غير صحيح':'أنشئ الكود أولًا';return}
-  r.status=SG.RCV;r.rcvAt=SG.nowStamp();r.rcvBy='موظف تجريبي';delete r._code;save();d.close();render();openReceipt(r)};
+  r.status=SG.RCV;r.rcvAt=SG.nowStamp();r.rcvBy='موظف تجريبي';Object.assign(r,g);delete r._code;save();d.close();render();openReceipt(r)};
  d.showModal()}
-/* محضر الاستلام بدل الورقة اليدوية */
-function receiptHtml(r){var c=db.customers.filter(function(x){return x.name===r.customer})[0]||{},s=db.settings;
- function tr(a,b){return '<tr><th>'+a+'</th><td>'+esc(b||'')+'</td></tr>'}
- var line='............................................';
- return '<div class="paper"><div class="phead"><img src="logo.png?v=3" alt=""><div><h2>محضر استلام عاملة منزلية</h2><p>'+esc(s.name)+(s.cr?' — س.ت '+esc(s.cr):'')+'</p></div></div>'+
- '<table>'+tr('رقم العقد',r.no)+tr('تاريخ العقد',r.date)+tr('تاريخ وساعة الاستلام',r.rcvAt)+tr('اسم العميل',r.customer)+tr('جوال العميل',c.phone)+tr('العنوان',[c.city,c.address].filter(Boolean).join(' - '))+tr('اسم العاملة',r.maid)+tr('الجنسية',r.nat)+tr('المهنة',r.job)+tr('رقم التأشيرة',r.visa)+tr('المكتب الخارجي',r.office)+tr('قيمة العقد',money(r.amount))+'</table>'+
- '<p>رقم جواز العاملة: '+line+'</p><p>المستلَم معها (جواز / إقامة / أمتعة): '+line+'</p><p>ملاحظات: '+esc(r.notes||line)+'</p>'+
- '<p class="ack">أقر أنا العميل المذكور أعلاه أنني استلمت العاملة في التاريخ والساعة المبينين.</p>'+
- '<p>تأكد الاستلام بكود أُرسل إلى جوال العميل — سجّله: '+esc(r.rcvBy)+'</p>'+
- '<div class="psign"><div>توقيع العميل<br>'+line+'</div><div>توقيع موظف الشركة<br>'+line+'</div><div>ختم الشركة<br>'+line+'</div></div></div>'}
+/* إقرار الاستلام بنفس نص الورقة المعتمدة في المكتب */
+var DLG=[['dName','اسم المفوَّض بالاستلام'],['dId','هوية المفوَّض الوطنية'],['dRole','صفته / رقم الوكالة الشرعية']];
+function paperMissing(r,c){var m=[];if(!c.nid)m.push('رقم هوية العميل (من «العملاء»)');if(!r.passport)m.push('رقم جواز العاملة');if(!r.arrival)m.push('تاريخ الوصول');
+ return m.length?'أكمل أولًا من «تعديل»: '+m.join('، '):''}
+function dmy(s){var m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?+m[3]+'/'+ +m[2]+'/'+m[1]:''}
+function receiptHtml(r){var c=db.customers.filter(function(x){return x.name===r.customer})[0]||{};
+ var line='................................';
+ function fill(l,v){return '<p class="pf">'+l+' <b>'+esc(v||line)+'</b></p>'}
+ return '<div class="paper"><div class="phead lh"><div dir="ltr">Social Gate Recruitment Office<br>Lic. No.: 412723</div><img src="logo.png?v=3" alt=""><div>مكتب البوابة الاجتماعية للاستقدام<br>ترخيص رقم / ٤١٢٧٢٣</div></div>'+
+ '<h2>إقرار استلام عاملة منزلية</h2>'+
+ fill('أقر أنا الموقع أدناه السيد – ة /',r.customer)+fill('هوية وطنية رقم /',c.nid)+
+ fill('بأنني استلمت العاملة المنزلية /',r.maid)+fill('جواز سفر رقم /',r.passport)+fill('تاريخ الوصول إلى المملكة',dmy(r.arrival))+
+ '<p>من مكتب البوابة الاجتماعية للاستقدام بمحافظة الطائف، واستلمت أصل جواز السفر، وفي حال حدوث أي خلافات مع العاملة لا سمح الله أتعهد بتسليمها إلى المكتب في الطائف.</p>'+
+ '<p class="sign">التوقيع / '+line+'</p>'+
+ '<p class="sub">في حال تفويض شخص آخر لاستلام العاملة</p>'+
+ DLG.map(function(x,i){return fill(['اسم المفوَّض بالاستلام /','هوية وطنية رقم /','صفته / رقم الوكالة الشرعية /'][i],r[x[0]])}).join('')+
+ (r.dName?'<p class="sign">توقيع المفوَّض / '+line+'</p>':'')+
+ '<p class="foot">عقد رقم '+esc(r.no)+' · تم الاستلام '+esc(r.rcvAt)+' · مؤكد بكود أُرسل إلى جوال العميل · سجّله: '+esc(r.rcvBy)+'</p></div>'}
 function openReceipt(r){var d=$('#dlg'),h=receiptHtml(r);
  d.innerHTML=h+'<div class="bar" style="margin:12px 0 0"><button class="pri" data-print>طباعة</button><button data-close>إغلاق</button></div>';
  d.querySelector('[data-close]').onclick=function(){d.close()};
@@ -188,7 +200,7 @@ function openForm(m,row){var d=$('#dlg'),isUser=SERVER&&m.id==='users';
  var need=function(k){return k==='name'||((m.id==='bookings'||m.id==='contracts')&&(k==='customer'||k==='worker'))||(m.id==='mediation'&&k==='customer')||(m.id==='ads'&&(k==='title'||k==='text'))?' required':''};
  d.innerHTML='<form novalidate><h3>'+(row?'تعديل':'إضافة')+' — '+m.title+'</h3>'+m.cols.map(function(c){
   if(SERVER&&c.k==='no')return '<label>'+c.l+'<input disabled value="'+esc(row?row.no:'يُحدد عند الحفظ')+'"></label>';
-  var v=row?row[c.k]:(c.k==='no'&&SG.PREFIX[m.id]?SG.nextNo(db,m.id):c.t==='date'?day(0):'');
+  var v=row?row[c.k]:(c.k==='no'&&SG.PREFIX[m.id]?SG.nextNo(db,m.id):c.t==='date'&&c.k!=='arrival'?day(0):'');
   if(c.t==='select'){var o=typeof c.o==='function'?c.o(db):c.o;if(v&&o.indexOf(v)<0)o=o.concat(v);return '<label>'+c.l+'<select name="'+c.k+'"'+need(c.k)+'>'+o.map(function(x){return '<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></label>'}
   return '<label>'+c.l+'<input'+need(c.k)+' name="'+c.k+'" type="'+c.t+'" step="any" value="'+esc(v)+'"></label>'}).join('')+
   (isUser?'<label>كلمة المرور'+(row?' (اتركها فارغة بدون تغيير)':' (٨ خانات على الأقل)')+'<input name="password" type="password" autocomplete="new-password" dir="ltr"></label>':'')+
@@ -221,8 +233,8 @@ document.addEventListener('click',function(e){if(e.target.id==='menu'){$('#side'
  else if(a==='rcv')openReceive(id);
  else if(a==='receipt')openReceipt(find('mediation',id));
  else if(a==='stage'){var c=find('mediation',id),nx=SG.MST[SG.MST.indexOf(c.status||SG.MST[0])+1];if(!nx||!confirm('نقل العقد '+c.no+' إلى «'+nx+'»؟'))return;
-  if(SERVER){var o={};M.mediation.cols.forEach(function(k){o[k.k]=c[k.k]});o.status=nx;el.disabled=true;act('PUT','rec/mediation/'+id,{data:o,ver:c._v});return}
-  c.status=nx;save();render()}
+  if(SERVER){var o={};M.mediation.cols.forEach(function(k){o[k.k]=c[k.k]});o.status=nx;if(nx===SG.MST[SG.MST.length-1]&&!o.arrival)o.arrival=day(0);el.disabled=true;act('PUT','rec/mediation/'+id,{data:o,ver:c._v});return}
+  c.status=nx;if(nx===SG.MST[SG.MST.length-1]&&!c.arrival)c.arrival=day(0);save();render()}
  else if(a==='wa')openSend(find('ads',id));
  else if(a==='csv')csv(M[t]);else if(a==='print')window.print();
  else if(a==='saveterms'){var tx=$('#terms').value;if(SERVER)api('POST','terms',{terms:tx}).then(function(){alert('تم الحفظ');return refresh(true)}).catch(function(x){alert(x.message)});else{db.terms=tx;save();alert('تم الحفظ')}}
