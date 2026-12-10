@@ -10,6 +10,10 @@ var TYPES=['بالساعة','أسبوع','شهر'];
 /* مراحل عقد التوسط (استقدام عاملة للعميل من الخارج) */
 var MST=['جديد','موافقة السفارة الأجنبية','الفحص المهني','موافقة مكتب الإرسال الخارجي','تم القبول من مكتب الإرسال الخارجي','موافقة وزارة العمل الأجنبية','تم القبول من وزارة العمل الأجنبية','تم الإرسال للسفارة السعودية','تم إصدار التأشيرة','وصل للمملكة العربية السعودية'];
 
+/* لا تُختار يدويًا: العقد يوصلها بتأكيد كود الاستلام فقط */
+var RCV='تم استلام العاملة';
+function nowStamp(){var d=new Date();return iso(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())}
+
 /* ---- تعريف الأقسام: [المفتاح، العنوان، النوع، الخيارات] ---- */
 var M={};
 function def(id,title,cols,rows){M[id]={id:id,title:title,cols:cols.map(function(c){return {k:c[0],l:c[1],t:c[2]||'text',o:c[3]}}),seed:rows}}
@@ -24,7 +28,8 @@ def('customers','العملاء',[['name','اسم العميل'],['phone','ال�
 def('contracts','العقود',[['no','رقم العقد'],['customer','العميل','select',names('customers')],['worker','العاملة','select',names('workers')],['type','المدة','select',TYPES],['start','البداية','date'],['end','النهاية','date'],['status','الحالة','select',['بانتظار التوقيع','ساري','منتهي','ملغي']]],
 [['CT-2001','عميل تجريبي 3','غريس واينجي','شهر',day(2),day(31),'ساري']]);
 def('mediation','عقود التوسط',[['no','رقم العقد'],['status','المرحلة','select',MST],['customer','العميل','select',names('customers')],['office','المكتب الخارجي','select',names('offices')],['nat','الجنسية','select',NATS],['job','المهنة','select',names('jobs')],['maid','اسم المرشحة'],['visa','رقم التأشيرة'],['amount','قيمة العقد','number'],['date','تاريخ العقد','date'],['notes','ملاحظات']],
-[['MD-5001','موافقة السفارة الأجنبية','عميل تجريبي 1','مكتب تجريبي','الفلبين','عاملة منزلية','مرشحة تجريبية','—',9000,day(-5),'']]);
+[['MD-5001','موافقة السفارة الأجنبية','عميل تجريبي 1','مكتب تجريبي','الفلبين','عاملة منزلية','مرشحة تجريبية','—',9000,day(-5),''],
+ ['MD-5002','وصل للمملكة العربية السعودية','عميل تجريبي 2','مكتب تجريبي','إثيوبيا','عاملة منزلية','مرشحة تجريبية ٢','—',7500,day(-60),'']]);
 def('ads','الإعلانات',[['title','عنوان الإعلان'],['text','نص الإعلان'],['status','الحالة','select',['منشور','متوقف']],['date','يبدأ من','date'],['end','ينتهي في','date']],
 [['عرض تجريبي','خصم على أول زيارة بالساعة هذا الأسبوع.','منشور',day(0),day(7)]]);
 def('packages','الباقات ومدة الخدمة',[['name','اسم الباقة'],['type','المدة','select',TYPES],['visits','عدد الزيارات','number'],['hours','ساعات الزيارة','number'],['active','الحالة','select',['مفعلة','متوقفة']]],
@@ -90,6 +95,6 @@ function advance(db,b,add,touch){var i=BST.indexOf(b.status),n=BST[i+1];
  if(n==='جارية')db.trips.forEach(function(t){if(t.worker===b.worker&&t.date===b.date&&t.status==='في الطريق'){t.status='تمت';touch('trips',t)}});
  if(n==='مكتمل'&&!db.invoices.some(function(v){return v.booking===b.no}))add('invoices',{no:nextNo(db,'invoices'),date:day(0),customer:b.customer,booking:b.no,amount:b.amount,pay:'نقدي',status:'غير مدفوعة'});
  return ''}
-var SG={M:M,NATS:NATS,BST:BST,MST:MST,TYPES:TYPES,PREFIX:PREFIX,TERMS:TERMS,SETTINGS:SETTINGS,SLOTS:SLOTS,LOOKUPS:LOOKUPS,pad:pad,iso:iso,day:day,seedRows:seedRows,nextNo:nextNo,price:price,endOf:endOf,hourOf:hourOf,clash:clash,active:active,conflicts:conflicts,advance:advance};
+var SG={M:M,NATS:NATS,BST:BST,MST:MST,RCV:RCV,nowStamp:nowStamp,TYPES:TYPES,PREFIX:PREFIX,TERMS:TERMS,SETTINGS:SETTINGS,SLOTS:SLOTS,LOOKUPS:LOOKUPS,pad:pad,iso:iso,day:day,seedRows:seedRows,nextNo:nextNo,price:price,endOf:endOf,hourOf:hourOf,clash:clash,active:active,conflicts:conflicts,advance:advance};
 if(typeof module!=='undefined'&&module.exports)module.exports=SG;else root.SG=SG;
 })(this);

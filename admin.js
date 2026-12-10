@@ -80,7 +80,7 @@ function showAuth(setup,canSetup,keySetup){ready=false;rev=0;var a=$('#auth');a.
 function hideAuth(){$('#auth').hidden=true;$('#auth').innerHTML='';$('#app').hidden=false}
 
 /* ---- مساعدات العرض ---- */
-function tag(v){var c={'جديد':'b','مؤكد':'y','في الطريق':'y','جارية':'y','مكتمل':'g','ملغي':'r','متاحة':'g','في خدمة':'y','موقوفة':'r','موقوف':'r','مدفوعة':'g','غير مدفوعة':'r','مفتوحة':'r','قيد المعالجة':'y','مغلقة':'g','ساري':'g','مفعلة':'g','مفعل':'g','تمت':'g','وصل للمملكة العربية السعودية':'g','منشور':'g','متوقف':'r'}[v];return c?'<span class="tag '+c+'">'+esc(v)+'</span>':esc(v)}
+function tag(v){var c={'جديد':'b','مؤكد':'y','في الطريق':'y','جارية':'y','مكتمل':'g','ملغي':'r','متاحة':'g','في خدمة':'y','موقوفة':'r','موقوف':'r','مدفوعة':'g','غير مدفوعة':'r','مفتوحة':'r','قيد المعالجة':'y','مغلقة':'g','ساري':'g','مفعلة':'g','مفعل':'g','تمت':'g','وصل للمملكة العربية السعودية':'y','تم استلام العاملة':'g','منشور':'g','متوقف':'r'}[v];return c?'<span class="tag '+c+'">'+esc(v)+'</span>':esc(v)}
 function table(head,rows){return rows.length?'<div class="scroll"><table><thead><tr>'+head.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>':'<div class="empty">لا توجد بيانات</div>'}
 function btn(a,id,label,cls){return '<button class="sm '+(cls||'')+'" data-act="'+a+'" data-id="'+id+'">'+label+'</button> '}
 function notices(){var n=[];db.bookings.filter(function(b){return b.status==='جديد'}).forEach(function(b){n.push(['حجز جديد',b.no+' · '+b.customer+' · '+b.source,'bookings'])});
@@ -113,18 +113,61 @@ settings:function(){var s=db.settings,f=[['name','اسم الشركة'],['cr','�
  return '<div class="card"><div class="kpis">'+f.map(function(x){return '<label>'+x[1]+'<br><input style="width:100%" data-set="'+x[0]+'" value="'+esc(s[x[0]])+'"></label>'}).join('')+'</div><div class="bar"><button class="pri" data-act="saveset">حفظ</button>'+(SERVER?'':'<button class="red" data-act="reset">إرجاع البيانات التجريبية</button>')+(SERVER?'<a class="dl" href="api/backup" download>⬇ تنزيل نسخة احتياطية</a>':'')+'</div></div>'}
 };
 function listRows(m){var w=canWrite(m.id);var rows=db[m.id].filter(function(r){if((m.id==='bookings'||m.id==='mediation')&&flt&&r.status!==flt)return false;return !q||m.cols.some(function(c){return String(r[c.k]||'').indexOf(q)>-1})});
- var head=m.cols.map(function(c){return c.l});if(m.id==='invoices')head.push('الإجمالي بالضريبة');if(w)head.push('إجراءات');
+ var head=m.cols.map(function(c){return c.l});if(m.id==='mediation')head.splice(2,0,'الاستلام');if(m.id==='invoices')head.push('الإجمالي بالضريبة');if(w)head.push('إجراءات');
  return table(head,rows.map(function(r){var cells=m.cols.map(function(c){return tag(r[c.k])});
+  if(m.id==='mediation')cells.splice(2,0,r.rcvAt?'<b>'+esc(r.rcvAt)+'</b>':r.rcvPlan?'موعد: '+esc(r.rcvPlan):'—');
   if(m.id==='invoices')cells.push('<b>'+money((+r.amount||0)*(1+(+db.settings.vat||0)/100))+'</b>');
-  if(w)cells.push((m.id==='bookings'?bookingActions(r):'')+(m.id==='mediation'?stageAction(r):'')+(m.id==='ads'?btn('wa',r._id,'إرسال للعملاء','gold'):'')+btn('edit',r._id,'تعديل')+btn('del',r._id,'حذف','red'));return cells}))}
-function stageAction(r){var i=SG.MST.indexOf(r.status||SG.MST[0]);return i>-1&&i<SG.MST.length-1?btn('stage',r._id,'← '+SG.MST[i+1],'gold'):''}
-function stageTabs(){var all=db.mediation;return '<div class="card"><div class="bar" style="margin:0">'+[''].concat(SG.MST).map(function(s,i){var n=s?all.filter(function(r){return r.status===s}).length:all.length;return '<button class="sm'+(s===flt?' gold':'')+'" data-act="tab" data-id="'+i+'">'+(s||'الكل')+' ('+n+')</button>'}).join('')+'</div></div>'}
+  if(w)cells.push((m.id==='bookings'?bookingActions(r):'')+(m.id==='mediation'?stageAction(r):'')+(m.id==='ads'?btn('wa',r._id,'إرسال للعملاء','gold'):'')+(m.id==='mediation'&&r.status===SG.RCV?'':btn('edit',r._id,'تعديل')+btn('del',r._id,'حذف','red')));return cells}))}
+function stageAction(r){if(r.status===SG.RCV)return btn('receipt',r._id,'ورقة الاستلام','gold');if(r.status===SG.MST[SG.MST.length-1])return btn('rcv',r._id,'استلام العاملة','gold');var i=SG.MST.indexOf(r.status||SG.MST[0]);return i>-1&&i<SG.MST.length-1?btn('stage',r._id,'← '+SG.MST[i+1],'gold'):''}
+function stageTabs(){var all=db.mediation;return '<div class="card"><div class="bar" style="margin:0">'+[''].concat(SG.MST,SG.RCV).map(function(s,i){var n=s?all.filter(function(r){return r.status===s}).length:all.length;return '<button class="sm'+(s===flt?' gold':'')+'" data-act="tab" data-id="'+i+'">'+(s||'الكل')+' ('+n+')</button>'}).join('')+'</div></div>'}
 function waNumber(p){var d=String(p||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)}).replace(/\D/g,'').replace(/^00/,'');if(/^05\d{8}$/.test(d))return '966'+d.slice(1);if(/^5\d{8}$/.test(d))return '966'+d;return d.length>=11?d:''}
 /* واتساب: الموظف يرسل لكل عميل من جواله أو واتساب ويب، من غير خدمة مدفوعة */
 function openSend(ad){var d=$('#dlg'),msg=encodeURIComponent(ad.title+'\n'+ad.text),list=db.customers.filter(function(c){return waNumber(c.phone)});
  d.innerHTML='<form><h3>إرسال الإعلان للعملاء</h3><label style="grid-column:1/-1">اضغط «واتساب» جنب كل عميل، فتفتح المحادثة والإعلان مكتوب فيها.</label><div style="grid-column:1/-1;max-height:50vh;overflow:auto">'+
  (list.map(function(c){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)"><span>'+esc(c.name)+' — <span dir="ltr">'+esc(c.phone)+'</span></span><a class="dl" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+waNumber(c.phone)+'?text='+msg+'">واتساب</a></div>'}).join('')||'<p>لا يوجد عملاء بأرقام جوال.</p>')+'</div><div class="acts"><button type="button" data-close>إغلاق</button></div></form>';
  d.querySelector('[data-close]').onclick=function(){d.close()};d.querySelector('form').onsubmit=function(e){e.preventDefault()};d.showModal()}
+/* ---- استلام العاملة: كود يوصل جوال العميل، والعميل يعطيه للموظف عند الاستلام ---- */
+function openReceive(id){var d=$('#dlg'),r=find('mediation',id),c=db.customers.filter(function(x){return x.name===r.customer})[0]||{};
+ var now=SG.nowStamp(),plan=(r.rcvPlan||now).split(' ');
+ d.innerHTML='<form><h3>استلام العاملة — '+esc(r.no)+'</h3><div style="grid-column:1/-1">'+esc(r.customer)+' · <span dir="ltr">'+esc(c.phone||'لا يوجد جوال')+'</span> · '+esc(r.maid)+'</div>'+
+  '<label>تاريخ الاستلام<input type="date" name="d" value="'+esc(plan[0])+'"></label><label>ساعة الاستلام<input type="time" name="t" value="'+esc(plan[1])+'"></label>'+
+  '<div style="grid-column:1/-1"><button type="button" class="gold" data-send>١. إنشاء كود وإرساله للعميل</button><div data-sent style="margin-top:8px"></div></div>'+
+  '<label style="grid-column:1/-1">٢. الكود الذي مع العميل<input name="code" inputmode="numeric" maxlength="6" autocomplete="off" dir="ltr"></label>'+
+  '<div class="err" role="alert" style="grid-column:1/-1"></div><div class="acts"><button class="pri">تأكيد الاستلام</button><button type="button" data-close>إغلاق</button></div></form>';
+ var f=d.querySelector('form'),err=f.querySelector('.err'),sent=f.querySelector('[data-sent]');
+ if(r.rcvSentAt)sent.textContent='آخر كود أُرسل: '+r.rcvSentAt;
+ f.querySelector('[data-close]').onclick=function(){d.close();render()};
+ function show(code,phone){var msg='عزيزنا العميل '+r.customer+'\nموعد استلام العاملة '+r.maid+': '+f.d.value+' الساعة '+f.t.value+'\nكود الاستلام: '+code+'\nلا تعطِ الكود للموظف إلا عند استلام العاملة.\n'+db.settings.name;
+  var n=waNumber(phone);
+  sent.innerHTML=(n?'<a class="dl" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+n+'?text='+encodeURIComponent(msg)+'">إرسال الكود بالواتساب</a>':'<span class="err">رقم الجوال غير صالح للواتساب</span>')+
+   (SERVER?'':'<p>نسخة تجريبية، الكود هو: <b dir="ltr">'+esc(code)+'</b></p>')}
+ f.querySelector('[data-send]').onclick=function(){err.textContent='';
+  if(!f.d.value||!f.t.value){err.textContent='حدد تاريخ وساعة الاستلام';return}
+  if(SERVER){var b=this;b.disabled=true;api('POST','mediation/'+id+'/code',{date:f.d.value,time:f.t.value,ver:r._v}).then(function(j){show(j.code,j.phone);return refresh(false).then(function(){r=find('mediation',id)})}).catch(function(x){err.textContent=x.message}).then(function(){b.disabled=false});return}
+  if(!c.phone){err.textContent='أضف رقم جوال العميل أولًا';return}
+  r._code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);r.rcvPlan=f.d.value+' '+f.t.value;r.rcvSentAt=SG.nowStamp();save();show(r._code,c.phone)};
+ f.onsubmit=function(e){e.preventDefault();err.textContent='';var code=f.code.value.replace(/[٠-٩]/g,function(x){return '٠١٢٣٤٥٦٧٨٩'.indexOf(x)}).replace(/\D/g,'');
+  if(code.length!==6){err.textContent='اكتب الكود المكوّن من ٦ أرقام';return}
+  if(SERVER){api('POST','mediation/'+id+'/receive',{code:code,ver:r._v}).then(function(){d.close();return refresh(false)}).then(function(){var n=find('mediation',id);if(n&&n.status===SG.RCV)openReceipt(n)}).catch(function(x){err.textContent=x.message});return}
+  if(code!==r._code){err.textContent=r._code?'الكود غير صحيح':'أنشئ الكود أولًا';return}
+  r.status=SG.RCV;r.rcvAt=SG.nowStamp();r.rcvBy='موظف تجريبي';delete r._code;save();d.close();render();openReceipt(r)};
+ d.showModal()}
+/* محضر الاستلام بدل الورقة اليدوية */
+function receiptHtml(r){var c=db.customers.filter(function(x){return x.name===r.customer})[0]||{},s=db.settings;
+ function tr(a,b){return '<tr><th>'+a+'</th><td>'+esc(b||'')+'</td></tr>'}
+ var line='............................................';
+ return '<div class="paper"><div class="phead"><img src="logo.png?v=3" alt=""><div><h2>محضر استلام عاملة منزلية</h2><p>'+esc(s.name)+(s.cr?' — س.ت '+esc(s.cr):'')+'</p></div></div>'+
+ '<table>'+tr('رقم العقد',r.no)+tr('تاريخ العقد',r.date)+tr('تاريخ وساعة الاستلام',r.rcvAt)+tr('اسم العميل',r.customer)+tr('جوال العميل',c.phone)+tr('العنوان',[c.city,c.address].filter(Boolean).join(' - '))+tr('اسم العاملة',r.maid)+tr('الجنسية',r.nat)+tr('المهنة',r.job)+tr('رقم التأشيرة',r.visa)+tr('المكتب الخارجي',r.office)+tr('قيمة العقد',money(r.amount))+'</table>'+
+ '<p>رقم جواز العاملة: '+line+'</p><p>المستلَم معها (جواز / إقامة / أمتعة): '+line+'</p><p>ملاحظات: '+esc(r.notes||line)+'</p>'+
+ '<p class="ack">أقر أنا العميل المذكور أعلاه أنني استلمت العاملة في التاريخ والساعة المبينين.</p>'+
+ '<p>تأكد الاستلام بكود أُرسل إلى جوال العميل — سجّله: '+esc(r.rcvBy)+'</p>'+
+ '<div class="psign"><div>توقيع العميل<br>'+line+'</div><div>توقيع موظف الشركة<br>'+line+'</div><div>ختم الشركة<br>'+line+'</div></div></div>'}
+function openReceipt(r){var d=$('#dlg'),h=receiptHtml(r);
+ d.innerHTML=h+'<div class="bar" style="margin:12px 0 0"><button class="pri" data-print>طباعة</button><button data-close>إغلاق</button></div>';
+ d.querySelector('[data-close]').onclick=function(){d.close()};
+ d.querySelector('[data-print]').onclick=function(){$('#print').innerHTML=h;document.body.classList.add('printing');window.print()};
+ d.showModal()}
+window.addEventListener('afterprint',function(){document.body.classList.remove('printing')});
 function listPage(m){var w=canWrite(m.id);return (m.id==='bookings'?SG.conflicts(db).map(function(x){return '<div class="warn">⚠ '+esc(x)+'</div>'}).join(''):'')+
  (m.id==='mediation'?stageTabs():'')+
  '<div class="card"><div class="bar">'+(w?'<button class="pri" data-act="add">+ إضافة</button>':'')+'<input id="q" placeholder="بحث…" value="'+esc(q)+'">'+
@@ -174,7 +217,9 @@ document.addEventListener('click',function(e){if(e.target.id==='menu'){$('#side'
  else if(a==='next'||a==='cancel'){if(a==='cancel'&&!confirm('تأكيد إلغاء الحجز؟'))return;var b=find('bookings',id);
   if(SERVER){el.disabled=true;act('POST','bookings/'+id+'/'+a,{ver:b._v});return}
   if(a==='cancel')b.status='ملغي';else{var x=SG.advance(db,b,add,function(){});if(x)alert(x)}save();render()}
- else if(a==='tab'){flt=id?SG.MST[id-1]:'';render()}
+ else if(a==='tab'){flt=id?SG.MST.concat(SG.RCV)[id-1]:'';render()}
+ else if(a==='rcv')openReceive(id);
+ else if(a==='receipt')openReceipt(find('mediation',id));
  else if(a==='stage'){var c=find('mediation',id),nx=SG.MST[SG.MST.indexOf(c.status||SG.MST[0])+1];if(!nx||!confirm('نقل العقد '+c.no+' إلى «'+nx+'»؟'))return;
   if(SERVER){var o={};M.mediation.cols.forEach(function(k){o[k.k]=c[k.k]});o.status=nx;el.disabled=true;act('PUT','rec/mediation/'+id,{data:o,ver:c._v});return}
   c.status=nx;save();render()}

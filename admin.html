@@ -60,6 +60,9 @@ a.dl{border:1px solid var(--line);border-radius:9px;padding:8px 14px;color:inher
 #auth label{display:flex;flex-direction:column;gap:5px;text-align:right;font-size:13px}#auth label.chk{flex-direction:row;align-items:center;gap:8px}
 @media(max-width:820px){aside{position:fixed;right:-260px;z-index:9;transition:.2s}aside.open{right:0}#menu{display:inline-block}dialog form{grid-template-columns:1fr}}
 @media print{aside,header,.bar,button{display:none}}
+#dlg>.paper{padding:18px 20px 0}#dlg>.paper~.bar{padding:0 20px 18px}.paper{font-size:13px;line-height:1.8;color:#222;background:#fff}.paper .phead{display:flex;gap:14px;align-items:center;border-bottom:3px solid var(--gold);padding-bottom:8px;margin-bottom:10px}.paper img{width:70px;height:70px}.paper h2{margin:0;font-size:18px}.paper .phead p{margin:0}.paper table{width:100%;border-collapse:collapse;margin-bottom:10px}.paper th,.paper td{border:1px solid #bbb;padding:3px 9px;text-align:right;position:static;background:#fff}.paper th{width:38%;background:#f4eedc;color:#222;font-size:13px}.paper p{margin:6px 0}.paper .ack{font-weight:700}.paper .psign{display:flex;gap:14px;margin-top:22px;text-align:center}.paper .psign div{flex:1;line-height:2.6;overflow:hidden}
+#print{display:none}
+@media print{body.printing>*:not(#print){display:none!important}body.printing{background:#fff}body.printing #print{display:block}}
 </style>
 </head>
 <body>
@@ -73,7 +76,8 @@ a.dl{border:1px solid var(--line);border-radius:9px;padding:8px 14px;color:inher
 </main>
 </div>
 <dialog id="dlg"></dialog>
-<script src="shared.js?v=2"></script>
-<script src="admin.js?v=4"></script>
+<div id="print"></div>
+<script src="shared.js?v=3"></script>
+<script src="admin.js?v=5"></script>
 </body>
 </html>
